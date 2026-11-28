@@ -340,7 +340,7 @@
     background:#EFE6D6;border-radius:16px;border:1px solid var(--line);overflow:hidden;
   }
   .legend{
-    position:absolute;left:calc(var(--pad) + 10px);bottom:30px;z-index:500;
+    position:absolute;left:calc(var(--pad) + 10px);bottom:30px;z-index:1050;pointer-events:none;
     background:rgba(255,252,243,.95);border:1px solid var(--line);border-radius:14px;
     padding:8px 11px;font-size:10px;color:#5C4739;display:flex;gap:7px;flex-direction:column;
     box-shadow:0 8px 20px -14px rgba(96,52,32,.7);
@@ -350,13 +350,16 @@
 
   /* my location */
   .locbtn{
-    position:absolute;right:calc(var(--pad) + 10px);top:10px;z-index:500;
+    position:absolute;right:calc(var(--pad) + 10px);top:10px;z-index:1050;
     display:inline-flex;align-items:center;gap:6px;
     border:1px solid var(--line2);background:rgba(255,252,243,.96);color:#8E2F22;
     border-radius:999px;padding:7px 13px 7px 9px;font-size:11.5px;font-weight:600;
     font-family:var(--sans);cursor:pointer;box-shadow:0 8px 20px -14px rgba(96,52,32,.75);
     transition:background .16s,border-color .16s,color .16s;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;
+    -webkit-user-select:none;
   }
+  .locbtn .lbl{display:inline-block;white-space:nowrap}
   .locbtn:hover{border-color:#C9A99F}
   .locbtn:active{transform:translateY(1px)}
   .locbtn .pin{width:14px;height:14px;display:block;color:var(--red);flex:0 0 auto}
@@ -376,7 +379,7 @@
   /* toast */
   .toast{
     position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));
-    transform:translate(-50%,10px);z-index:70;max-width:min(440px,calc(100vw - 34px));
+    transform:translate(-50%,10px);z-index:2500;max-width:min(440px,calc(100vw - 34px));
     background:#FFFCF3;color:#5C4739;border:1px solid #E3D5BC;border-radius:14px;
     padding:10px 14px;font-size:12px;line-height:1.5;text-align:center;
     box-shadow:0 16px 34px -20px rgba(60,34,22,.75);
@@ -603,7 +606,7 @@
       <div id="map"></div>
       <button class="locbtn" id="btnLoc" type="button" aria-label="내 위치로 이동">
         <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4a7 7 0 0 0-7 7c0 5.1 7 12.2 7 12.2s7-7.1 7-12.2a7 7 0 0 0-7-7z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.4" r="2.5" fill="currentColor"/></svg>
-        내 위치
+        <span class="lbl">내 위치</span>
       </button>
       <div class="legend">
         <span><i class="dot" style="background:#2F6FD0;box-shadow:0 0 0 2px rgba(47,111,208,.25)"></i>내 위치</span>
@@ -832,39 +835,84 @@ function setLocBtn(on){
   const b = document.getElementById('btnLoc');
   if(b) b.classList.toggle('on', !!on);
 }
+function setLocLabel(txt){
+  const b = document.getElementById('btnLoc');
+  if(!b) return;
+  let lbl = b.querySelector('.lbl');
+  if(!lbl){                      // keep the pin SVG, only swap the label
+    lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    b.appendChild(lbl);
+  }
+  lbl.textContent = txt;
+}
+
+/* iOS Safari often stalls indoors with high accuracy alone, so we try once with it
+   and fall back once to a coarser, longer request before giving up. */
+const LOC_OPTS_HI = { enableHighAccuracy:true,  timeout:6000, maximumAge:60000 };
+const LOC_OPTS_LO = { enableHighAccuracy:false, timeout:8000, maximumAge:120000 };
 
 function requestLocation(onDone){
-  if(!('geolocation' in navigator)){
-    toast('이 브라우저에서는 위치 기능을 쓸 수 없어요.');
+  const btn = document.getElementById('btnLoc');
+  if(!('geolocation' in navigator) || !navigator.geolocation){
+    toast('이 브라우저에서는 위치 기능을 쓸 수 없어요.', 4200);
     return;
   }
   if(locBusy) return;
   locBusy = true;
-  const btn = document.getElementById('btnLoc');
-  if(btn) btn.classList.add('busy');
-  navigator.geolocation.getCurrentPosition(pos=>{
+
+  /* immediate feedback so the tap visibly registers */
+  if(btn){ btn.classList.add('busy'); btn.setAttribute('aria-busy','true'); }
+  setLocLabel('찾는 중…');
+  toast('내 위치를 찾고 있어요…', 2500);
+
+  function endBusy(){
     locBusy = false;
-    if(btn) btn.classList.remove('busy');
+    if(btn){ btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); }
+    setLocLabel('내 위치');
+  }
+  function succeed(pos){
+    endBusy();
     myLoc = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy, at:Date.now() };
     mapPinned = true;
     setLocBtn(true);
     render();
     drawMe(true);
     if(onDone) onDone();
-    toast('내 위치를 찾았어요.' + (myLoc.acc ? ' (오차 약 '+Math.round(myLoc.acc)+'m)' : ''));
-  }, err=>{
-    locBusy = false;
-    if(btn) btn.classList.remove('busy');
+    toast('내 위치를 찾았어요.' + (myLoc.acc ? ' (오차 약 '+Math.round(myLoc.acc)+'m)' : ''), 3200);
+  }
+  function giveUp(err){
+    endBusy();
+    const code = err && err.code;
     let msg = '위치를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
-    if(err && err.code === 1) msg = '위치 권한이 꺼져 있어요. 주소창의 자물쇠에서 위치를 허용해 주세요.';
-    else if(err && err.code === 3) msg = '위치를 찾는 데 시간이 걸리고 있어요. 잠시 뒤 다시 눌러 주세요.';
-    toast(msg, 4800);
+    if(code === 1) msg = '위치 권한이 꺼져 있어요. 사파리 주소창 왼쪽 아이콘(웹사이트 설정) 또는 아이폰 설정 > 위치 서비스에서 허용해 주세요.';
+    else if(code === 3) msg = '위치를 찾는 데 시간이 걸리고 있어요. 실내라면 창가나 밖에서 다시 눌러 주세요.';
+    else if(code === 2) msg = '위치를 잡지 못했어요. 실내라면 창가나 밖에서 다시 눌러 주세요.';
+    toast(msg, 6000);
     if(state.sort === 'near'){
       state.sort = 'name';
       const sel = document.getElementById('sortBy'); if(sel) sel.value = 'name';
       render();
     }
-  }, { enableHighAccuracy:true, timeout:10000, maximumAge:60000 });
+  }
+  function attempt(opts, onFail){
+    try{
+      navigator.geolocation.getCurrentPosition(succeed, onFail, opts);
+    }catch(e){
+      onFail(e || { code:2 });
+    }
+  }
+
+  attempt(LOC_OPTS_HI, err=>{
+    const code = err && err.code;
+    if(code === 2 || code === 3){        // POSITION_UNAVAILABLE / TIMEOUT → one coarser retry
+      setLocLabel('다시 찾는 중…');
+      toast('한 번 더 찾아보고 있어요…', 3000);
+      attempt(LOC_OPTS_LO, giveUp);
+      return;
+    }
+    giveUp(err);                          // 1 = PERMISSION_DENIED, or unknown
+  });
 }
 
 /* ---------------- state ---------------- */
@@ -1361,7 +1409,8 @@ function locateMe(){
   }
   requestLocation();
 }
-$('#btnLoc').onclick = locateMe;
+const btnLocEl = document.getElementById('btnLoc');
+if(btnLocEl) btnLocEl.addEventListener('click', locateMe);
 
 /* ---------------- random ---------------- */
 function pickRandom(){
