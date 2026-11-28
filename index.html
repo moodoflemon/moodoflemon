@@ -347,6 +347,42 @@
   }
   .legend span{display:flex;align-items:center;gap:6px}
   .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* my location */
+  .locbtn{
+    position:absolute;right:calc(var(--pad) + 10px);top:10px;z-index:500;
+    display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--line2);background:rgba(255,252,243,.96);color:#8E2F22;
+    border-radius:999px;padding:7px 13px 7px 9px;font-size:11.5px;font-weight:600;
+    font-family:var(--sans);cursor:pointer;box-shadow:0 8px 20px -14px rgba(96,52,32,.75);
+    transition:background .16s,border-color .16s,color .16s;
+  }
+  .locbtn:hover{border-color:#C9A99F}
+  .locbtn:active{transform:translateY(1px)}
+  .locbtn .pin{width:14px;height:14px;display:block;color:var(--red);flex:0 0 auto}
+  .locbtn.busy{opacity:.68;cursor:progress}
+  .locbtn.on{border-color:#B5CFDD;background:#F1F8FC;color:#20455C}
+  .locbtn.on .pin{color:#2F6FD0}
+  .medot{filter:drop-shadow(0 1px 3px rgba(20,60,120,.5))}
+  .mehalo{animation:mePulse 2.8s ease-out infinite}
+  @keyframes mePulse{0%{opacity:.85}70%{opacity:.25}100%{opacity:.85}}
+  @media (prefers-reduced-motion:reduce){ .mehalo{animation:none} }
+  .dist{
+    font-size:9.5px;font-weight:700;letter-spacing:.01em;color:#20455C;
+    background:var(--blue-soft);border:1px solid #B5CFDD;border-radius:999px;padding:2px 8px;
+    white-space:nowrap;
+  }
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));
+    transform:translate(-50%,10px);z-index:70;max-width:min(440px,calc(100vw - 34px));
+    background:#FFFCF3;color:#5C4739;border:1px solid #E3D5BC;border-radius:14px;
+    padding:10px 14px;font-size:12px;line-height:1.5;text-align:center;
+    box-shadow:0 16px 34px -20px rgba(60,34,22,.75);
+    opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
   .leaflet-container{font-family:var(--sans);background:#EFE6D6}
   .leaflet-tile{filter:grayscale(.55) sepia(.35) brightness(1.05) contrast(.95)}
   .pin-open{filter:drop-shadow(0 0 2.4px rgba(246,215,118,.85))}
@@ -543,7 +579,8 @@
     <span class="count"><b id="shownN">0</b> / <span id="totalN2">0</span>곳</span>
     <span class="spacer"></span>
     <select class="sort" id="sortBy" aria-label="정렬">
-      <option value="name">이름순</option>
+      <option value="near">가까운 순</option>
+      <option value="name" selected>이름순</option>
       <option value="open">영업중 먼저</option>
       <option value="region">지역순</option>
       <option value="visited">가본 곳 먼저</option>
@@ -564,7 +601,12 @@
   <div id="mapView">
     <div class="mapwrap">
       <div id="map"></div>
+      <button class="locbtn" id="btnLoc" type="button" aria-label="내 위치로 이동">
+        <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4a7 7 0 0 0-7 7c0 5.1 7 12.2 7 12.2s7-7.1 7-12.2a7 7 0 0 0-7-7z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.4" r="2.5" fill="currentColor"/></svg>
+        내 위치
+      </button>
       <div class="legend">
+        <span><i class="dot" style="background:#2F6FD0;box-shadow:0 0 0 2px rgba(47,111,208,.25)"></i>내 위치</span>
         <span><i class="dot" style="background:#C84237;box-shadow:0 0 0 2px rgba(246,215,118,.9)"></i>영업중</span>
         <span><i class="dot" style="background:#F3C2CD"></i>브레이크타임</span>
         <span><i class="dot" style="background:#C6BAA7"></i>영업 종료·휴무</span>
@@ -598,7 +640,7 @@
       </div>
       <div class="fcol">
         <h3>기록은 이 기기에만</h3>
-        <p class="fnote">도장·메모·태그는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다.</p>
+        <p class="fnote">도장·메모·태그는 이 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다.<br>‘내 위치’는 거리 계산에만 쓰고 어디에도 저장하지 않습니다.</p>
         <div id="storageWarn" class="warnbox" style="display:none">
           <b>이 브라우저에서는 기록 저장이 막혀 있어요.</b><br>
           사파리가 파일을 직접 열 때 저장소를 잠그는 경우가 있습니다. 도장·메모·태그를 남긴 뒤
@@ -622,6 +664,8 @@
 <div class="fabwrap">
   <button class="fab" id="btnRandom"><span class="cup">☕</span> 오늘 어디 가지?</button>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal" id="randModal">
   <div class="sheet" id="randSheet">
@@ -753,6 +797,76 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').toLowerCase().replace(/\s+/g,'');
 
+/* ---------------- my location & distance ---------------- */
+let myLoc = null;          // {lat,lng,acc,at} — memory only, never saved
+let locBusy = false;
+let toastTimer = null;
+let mapPinned = false;     // keep the map where the user put it after locating
+
+function toast(msg, ms){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('on'), ms || 3600);
+}
+
+function haversine(lat1,lng1,lat2,lng2){
+  const toRad = d => d*Math.PI/180;
+  const dLat = toRad(lat2-lat1), dLng = toRad(lng2-lng1);
+  const a = Math.sin(dLat/2)*Math.sin(dLat/2)
+          + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*6371000*Math.asin(Math.sqrt(a));
+}
+function distOf(c){
+  if(!myLoc || c.lat == null || c.lng == null) return null;
+  return haversine(myLoc.lat, myLoc.lng, c.lat, c.lng);
+}
+function fmtDist(m){
+  if(m == null) return '';
+  if(m < 1000) return Math.max(10, Math.round(m/10)*10) + 'm';
+  return (m/1000).toFixed(1) + 'km';
+}
+function setLocBtn(on){
+  const b = document.getElementById('btnLoc');
+  if(b) b.classList.toggle('on', !!on);
+}
+
+function requestLocation(onDone){
+  if(!('geolocation' in navigator)){
+    toast('이 브라우저에서는 위치 기능을 쓸 수 없어요.');
+    return;
+  }
+  if(locBusy) return;
+  locBusy = true;
+  const btn = document.getElementById('btnLoc');
+  if(btn) btn.classList.add('busy');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    locBusy = false;
+    if(btn) btn.classList.remove('busy');
+    myLoc = { lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy, at:Date.now() };
+    mapPinned = true;
+    setLocBtn(true);
+    render();
+    drawMe(true);
+    if(onDone) onDone();
+    toast('내 위치를 찾았어요.' + (myLoc.acc ? ' (오차 약 '+Math.round(myLoc.acc)+'m)' : ''));
+  }, err=>{
+    locBusy = false;
+    if(btn) btn.classList.remove('busy');
+    let msg = '위치를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    if(err && err.code === 1) msg = '위치 권한이 꺼져 있어요. 주소창의 자물쇠에서 위치를 허용해 주세요.';
+    else if(err && err.code === 3) msg = '위치를 찾는 데 시간이 걸리고 있어요. 잠시 뒤 다시 눌러 주세요.';
+    toast(msg, 4800);
+    if(state.sort === 'near'){
+      state.sort = 'name';
+      const sel = document.getElementById('sortBy'); if(sel) sel.value = 'name';
+      render();
+    }
+  }, { enableHighAccuracy:true, timeout:10000, maximumAge:60000 });
+}
+
 /* ---------------- state ---------------- */
 const state = { q:'', features:new Set(), city:'전체', gu:'전체', tag:null, sort:'name', view:'list', now:new Date(), expanded:null };
 let statusCache = {};
@@ -796,6 +910,16 @@ function sortList(arr){
     return arr.sort((a,b)=> rank(a)-rank(b) || byName(a,b));
   }
   if(state.sort === 'region') return arr.sort((a,b)=> (a.city||'').localeCompare(b.city||'','ko') || (a.gu||'').localeCompare(b.gu||'','ko') || byName(a,b));
+  if(state.sort === 'near'){
+    if(!myLoc) return arr.sort(byName);
+    return arr.sort((a,b)=>{
+      const da = distOf(a), db = distOf(b);
+      if(da == null && db == null) return byName(a,b);
+      if(da == null) return 1;
+      if(db == null) return -1;
+      return da - db || byName(a,b);
+    });
+  }
   if(state.sort === 'visited') return arr.sort((a,b)=> (isVisited(b.sid)?1:0)-(isVisited(a.sid)?1:0) || byName(a,b));
   return arr.sort(byName);
 }
@@ -915,6 +1039,7 @@ function detailHtml(c){
    + '</div>'
    + (c.thumb ? '<img class="thumb" loading="lazy" referrerpolicy="no-referrer" src="'+esc(c.thumb)+'" alt="" onerror="this.style.display=\'none\'">' : '')
    + '<div class="kv"><span class="k">주소</span><span class="v"><a class="addrlink" href="'+esc(tmap)+'">'+esc(c.addr||c.jibun||'주소 없음')+'</a></span></div>'
+   + (distOf(c)!=null ? '<div class="kv"><span class="k">거리</span><span class="v">내 위치에서 <b>'+fmtDist(distOf(c))+'</b></span></div>' : '')
    + '<div class="kv"><span class="k">오늘</span><span class="v">'+esc(todayText(c, null, true))+'</span></div>'
    + (hasWeekly ? '<div class="hours">'+rows+'</div>'
         : '<div class="hours"><div class="hrow"><span class="ht" style="text-align:left;color:#8a8175">정기 영업시간 정보가 없어요. 네이버 지도에서 확인해 주세요.</span></div></div>')
@@ -959,13 +1084,14 @@ function render(){
       const meta = [c.city && c.gu ? c.city+' '+c.gu : (c.city||''), c.cat].filter(Boolean).join(' · ');
       const hm = st.state==='open' ? (st.today && st.today.close ? (st.today.next?'익일 ':'')+st.today.close+' 까지' : '') : (st.reason||'');
       const seen = isVisited(c.sid);
+      const dd = distOf(c);
       return '<article class="'+cls+(seen?' isstamped':'')+'" data-sid="'+esc(c.sid)+'">'
         + '<div class="rowwrap">'
         + '<button class="row" data-toggle="'+esc(c.sid)+'">'
         +   '<span class="signwrap '+signCls+'">'+signSvg()+'</span>'
         +   '<span class="mid"><span class="nm">'+esc(c.name)+'</span>'
         +     '<span class="meta">'+esc(meta)+'</span>'
-        +     (pillsOf(c)?'<span class="pills">'+pillsOf(c)+'</span>':'')
+        +     (pillsOf(c)||dd!=null ? '<span class="pills">'+pillsOf(c)+(dd!=null?'<span class="dist">'+fmtDist(dd)+'</span>':'')+'</span>' : '')
         +   '</span>'
         +   '<span class="right"><span class="status '+st.state+'">'+st.label+'</span>'+(hm?'<span class="hm">'+esc(hm)+'</span>':'')+'</span>'
         + '</button>'
@@ -1123,7 +1249,17 @@ qin.addEventListener('input', ()=>{
 $('#qclr').onclick = ()=>{ qin.value=''; state.q=''; $('#searchBox').classList.remove('has'); render(); qin.focus(); };
 
 /* sort + view */
-$('#sortBy').onchange = e=>{ state.sort = e.target.value; render(); };
+$('#sortBy').onchange = e=>{
+  state.sort = e.target.value;
+  if(state.sort === 'near'){
+    if(!myLoc){ requestLocation(); return; }
+    mapPinned = true;
+    render();
+    if(state.view === 'map') drawMe(true);
+    return;
+  }
+  render();
+};
 $('#btnList').onclick = ()=>setView('list');
 $('#btnMap').onclick = ()=>setView('map');
 function setView(v){
@@ -1132,7 +1268,7 @@ function setView(v){
   $('#btnMap').classList.toggle('on', v==='map');
   $('#listView').style.display = v==='list' ? '' : 'none';
   $('#mapView').classList.toggle('on', v==='map');
-  if(v==='map'){ window.scrollTo({top:0}); initMap(); updateMap(); if(map) setTimeout(()=>{ map.invalidateSize(); }, 80); } else { if(map) map.invalidateSize(); }
+  if(v==='map'){ window.scrollTo({top:0}); initMap(); if(myLoc && mapPinned && map) map.setView([myLoc.lat, myLoc.lng], Math.max(map.getZoom() || 14, 14)); updateMap(); if(map) setTimeout(()=>{ map.invalidateSize(); }, 80); } else { if(map) map.invalidateSize(); }
 }
 
 /* ---------------- map ---------------- */
@@ -1143,9 +1279,9 @@ function initMap(){
     $('#map').innerHTML = '<div class="empty"><div class="big">🗺</div>지도는 인터넷 연결이 필요해요.</div>';
     return;
   }
-  map = L.map('map', { scrollWheelZoom: true, zoomControl: true, fadeAnimation: false, zoomAnimation: false, markerZoomAnimation: false }).setView([37.55, 126.99], 11);
+  map = L.map('map', { scrollWheelZoom: true, zoomControl: true, fadeAnimation: false, zoomAnimation: true, markerZoomAnimation: true }).setView([37.55, 126.99], 11);
   // Basemap: warm "paper" rendition of OpenStreetMap (sepia/desaturate filter in CSS).
-  // CARTO light raster tiles (voyager / light_all) now answer "API KEY REQUIRED" without a key,
+  // CARTO voyager / light_all still answer 200 but with an "API KEY REQUIRED" watermark tile (checked 2026-11-28),
   // so this stays key-free. Swap TILE.url + TILE.attribution to move to another provider.
   L.tileLayer(TILE.url, { maxZoom: 19, subdomains: TILE.sub, attribution: TILE.attribution }).addTo(map);
   layer = L.layerGroup().addTo(map);
@@ -1182,6 +1318,7 @@ function updateMap(){
     m.bindPopup('<div style="font-family:-apple-system,sans-serif;min-width:150px">'
       + '<div style="font-family:Fraunces,Georgia,serif;font-weight:700;font-size:14px;margin-bottom:3px;color:#8E2F22">'+esc(c.name)+'</div>'
       + '<div style="font-size:11px;color:#9A8877;margin-bottom:4px">'+esc((c.city||'')+' '+(c.gu||''))+'</div>'
+      + (distOf(c)!=null ? '<div style="font-size:11px;color:#20455C;font-weight:600;margin-bottom:4px">내 위치에서 '+fmtDist(distOf(c))+'</div>' : '')
       + '<div style="font-size:11px;color:#9A8877;margin-bottom:6px">'+esc(todayText(c))+'</div>'
       + '<a href="tmap://route?goalname='+encodeURIComponent(c.name)+'&goalx='+c.lng+'&goaly='+c.lat+'" style="font-size:11px;color:#C84237;font-weight:600">티맵 길찾기 →</a></div>');
     m.addTo(layer);
@@ -1190,9 +1327,41 @@ function updateMap(){
   const local = state.city !== '전체' || state.gu !== '전체';
   if(pts.length){
     if(local) map.fitBounds(L.latLngBounds(pts).pad(0.18), {maxZoom: 14});
+    else if(myLoc && mapPinned){ /* leave the map where the user located */ }
+    else if(myLoc && state.sort === 'near') map.setView([myLoc.lat, myLoc.lng], Math.max(map.getZoom() || 14, 14));
     else map.setView([37.55, 126.99], 11);
   }
+  drawMe(false);
 }
+
+/* blue "me" dot + soft pulse ring, drawn above the cafe pins */
+let meDot = null, meHalo = null;
+function drawMe(pan){
+  if(!myLoc || !mapReady || !map) return;
+  const ll = [myLoc.lat, myLoc.lng];
+  if(!meHalo){
+    meHalo = L.circleMarker(ll, { radius:18, color:'#2F6FD0', weight:1.4, opacity:.5, fillColor:'#2F6FD0', fillOpacity:.12, className:'mehalo', interactive:false }).addTo(map);
+    meDot  = L.circleMarker(ll, { radius:7, color:'#FFFFFF', weight:2.4, opacity:1, fillColor:'#2F6FD0', fillOpacity:1, className:'medot', interactive:false }).addTo(map);
+    meDot.bindTooltip('내 위치', { direction:'top', offset:[0,-8] });
+  } else {
+    meHalo.setLatLng(ll); meDot.setLatLng(ll);
+  }
+  meHalo.bringToFront(); meDot.bringToFront();
+  if(pan && state.view === 'map'){
+    const z = Math.max(map.getZoom() || 14, 15);
+    map.flyTo(ll, z, { duration:.9 });
+  }
+}
+function locateMe(){
+  if(myLoc && state.view === 'map'){
+    mapPinned = true;
+    if(map) map.flyTo([myLoc.lat, myLoc.lng], Math.max(map.getZoom() || 14, 15), { duration:.9 });
+    drawMe(false);
+    return;
+  }
+  requestLocation();
+}
+$('#btnLoc').onclick = locateMe;
 
 /* ---------------- random ---------------- */
 function pickRandom(){
@@ -1218,7 +1387,7 @@ function showRandom(c){
   const rs = document.getElementById('randSign');
   if(rs){ rs.className = 'signwrap '+(st.state==='open'?'lit':(st.state==='unknown'?'unk':'dim')); rs.innerHTML = signSvg(); }
   $('#randName').textContent = c.name;
-  $('#randMeta').innerHTML = esc([c.city, c.gu].filter(Boolean).join(' ')) + ' · <span style="color:'+(st.state==='open'?'#b06a1a':'#8a8175')+';font-weight:600">'+st.label+'</span> · '+esc(todayText(c));
+  $('#randMeta').innerHTML = esc([c.city, c.gu].filter(Boolean).join(' ')) + ' · <span style="color:'+(st.state==='open'?'#b06a1a':'#8a8175')+';font-weight:600">'+st.label+'</span> · '+esc(todayText(c)) + (distOf(c)!=null ? ' · <b style="color:#20455C">'+fmtDist(distOf(c))+'</b>' : '');
   const th = $('#randThumb');
   if(c.thumb){ th.src = c.thumb; th.style.display=''; } else { th.style.display='none'; }
   $('#randBody').innerHTML =
