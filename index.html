@@ -80,8 +80,8 @@
     text-transform:uppercase;margin-bottom:5px;font-weight:600;
   }
   h1{
-    margin:0;font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.18;
-    letter-spacing:-.035em;color:var(--red);
+    margin:0;font-family:var(--serif);font-style:italic;font-weight:700;font-size:25px;line-height:1.18;
+    letter-spacing:-.03em;color:var(--red);
   }
   h1 .hl{
     background-image:linear-gradient(transparent 79%, rgba(246,215,118,.9) 79%, rgba(246,215,118,.9) 96%, transparent 96%);
@@ -90,13 +90,23 @@
   .sub{font-size:11.5px;color:var(--muted);margin-top:5px;letter-spacing:-.01em}
   .sub b{color:var(--ink2);font-weight:600}
 
-  /* logo : retro sign */
+  /* logo : Rayo 3D signboard in a retro card badge */
   .logo{
-    flex:0 0 auto;width:50px;height:50px;display:grid;place-items:center;
-    background:var(--card);border:1px solid rgba(200,66,55,.26);border-radius:50%;
-    box-shadow:0 3px 12px -4px rgba(200,66,55,.35);
+    flex:0 0 auto;width:60px;height:60px;position:relative;display:block;
+    background:var(--card);border:1px solid rgba(200,66,55,.30);border-radius:16px;
+    padding:3px;box-shadow:0 5px 16px -8px rgba(200,66,55,.5),0 0 0 1px rgba(255,255,255,.6) inset;
+    transition:box-shadow .3s ease,transform .3s ease;
   }
-  .logo svg{display:block;width:42px;height:42px}
+  .logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:13px}
+  .logo::after{
+    content:"";position:absolute;inset:-1px;border-radius:17px;pointer-events:none;
+    box-shadow:0 0 0 0 rgba(255,226,122,0);transition:box-shadow .4s ease;
+  }
+  .logo.lit{
+    border-color:rgba(200,66,55,.55);
+    box-shadow:0 7px 20px -9px rgba(200,66,55,.7),0 0 22px -2px rgba(255,210,110,.55),0 0 0 1px rgba(255,255,255,.7) inset;
+  }
+  .logo.lit::after{box-shadow:0 0 0 3px rgba(255,226,122,.35),0 0 26px 2px rgba(255,201,92,.28)}
 
   /* search */
   .searchrow{padding:4px var(--pad) 10px}
@@ -121,6 +131,43 @@
   }
   .chiprow::-webkit-scrollbar{display:none}
   .chiprow.tight{padding-bottom:9px}
+  /* Rayo-style visual menu cards */
+  .chiprow.cards{
+    align-items:flex-start;gap:7px;padding:2px var(--pad) 11px;
+    scroll-snap-type:x proximity;scroll-padding-left:var(--pad);
+  }
+  .chiprow.cards .chip.card{scroll-snap-align:start}
+  .chip.card{
+    flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:5px;width:74px;padding:7px 5px 8px;border-radius:17px;position:relative;
+    border:1px solid var(--line);background:var(--card);color:#6E594D;
+    box-shadow:0 4px 12px -11px rgba(96,52,32,.9);
+    transition:transform .16s ease,border-color .16s,box-shadow .22s,background .16s;
+  }
+  .chip.card .thumb{
+    display:block;width:52px;height:52px;border-radius:13px;overflow:hidden;background:#EFE7D8;
+  }
+  .chip.card .thumb img{display:block;width:100%;height:100%;object-fit:cover;transform:translateZ(0)}
+  .chip.card .lb{
+    display:block;font-size:11px;font-weight:600;letter-spacing:-.02em;line-height:1.15;
+    white-space:nowrap;color:#6E594D;transition:color .16s;
+  }
+  .chip.card .chk{
+    position:absolute;right:1px;top:1px;width:18px;height:18px;border-radius:50%;
+    display:none;place-items:center;background:var(--red);color:#FFF7EC;
+    box-shadow:0 2px 6px -2px rgba(120,32,26,.75);
+  }
+  .chip.card .chk svg{width:11px;height:11px;display:block}
+  .chip.card:active{transform:scale(.96)}
+  .chip.card.on{
+    background:#FFF8EC;border-color:var(--red);color:var(--red);
+    box-shadow:0 0 0 2px rgba(200,66,55,.9),0 12px 22px -16px rgba(200,66,55,.95);
+    transform:translateY(-1px);
+  }
+  .chip.card.on .lb{color:var(--red);font-weight:700}
+  .chip.card.on .chk{display:grid}
+  .chip.mini{align-self:center;font-size:11px;padding:5px 10px;margin-left:1px}
+  .chip.mini.on{background:var(--pink);border-color:#E2A5B4;color:#7E2F42;box-shadow:none}
   .chip{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
     border:1px solid var(--line2);background:var(--card);color:#6E594D;
@@ -138,12 +185,8 @@
   }
   .chip.on .ct{background:rgba(255,247,236,.26);color:#FFF7EC}
   .chip.reg.on{background:var(--red);border-color:var(--red)}
-  .chip[data-f="parking"].on{background:var(--butter);border-color:#E4C25F;color:#7A4A1E;box-shadow:none}
   .chip[data-f="valet"].on{background:var(--pink);border-color:#E2A5B4;color:#7E2F42;box-shadow:none}
-  .chip[data-f="pet"].on{background:var(--blue);border-color:#95B9CB;color:#20455C;box-shadow:none}
-  .chip[data-f="parking"].on .ct,.chip[data-f="valet"].on .ct,.chip[data-f="pet"].on .ct{
-    background:rgba(255,255,255,.5);color:inherit;
-  }
+  .chip[data-f="valet"].on .ct{background:rgba(255,255,255,.5);color:inherit}
   .tagchip{border-style:dashed}
   .tagchip.on{background:var(--pink);border-color:#E2A5B4;color:#7E2F42;border-style:solid;box-shadow:none}
   .tagchip.on .ct{background:rgba(255,255,255,.5);color:inherit}
@@ -487,9 +530,10 @@
     select.sort{font-size:11px;padding:4px 6px}
     .seg button{padding:4px 8px;font-size:10.5px}
     .masthead{gap:10px}
-    .logo{width:44px;height:44px}
-    .logo svg{width:38px;height:38px}
+    .logo{width:52px;height:52px}
     h1{font-size:22px}
+    .chip.card{width:68px}
+    .chip.card .thumb{width:46px;height:46px}
   }
   @media (max-width:520px){
     .search input{font-size:16px}
@@ -502,10 +546,14 @@
     .dhero,.detail .thumb,.detail .kv,.detail .hours,.detail .desc,.detail .actions,.detail .editrow{max-width:740px}
     .app{border-radius:24px}
     header.top{border-radius:24px 24px 0 0}
-    .masthead{padding-top:20px;gap:14px}
-    .logo{width:56px;height:56px}
-    .logo svg{width:48px;height:48px}
+    .masthead{padding-top:20px;gap:16px}
+    .logo{width:72px;height:72px;border-radius:18px}
+    .logo img{border-radius:15px}
     h1{font-size:33px}
+    .chiprow.cards{gap:9px;padding-bottom:12px}
+    .chip.card{width:86px;padding:8px 6px 9px;border-radius:18px}
+    .chip.card .thumb{width:56px;height:56px;border-radius:14px}
+    .chip.card .lb{font-size:11.5px}
     .kicker{font-size:9px}
     .row{padding:14px 62px 14px 20px}
     .stampbtn{right:17px;width:34px;height:34px}
@@ -531,24 +579,8 @@
 <div class="app">
 <header class="top">
   <div class="masthead">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <defs>
-          <filter id="lg" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b"/>
-            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <g filter="url(#lg)" fill="#FFE27A" stroke="#E2A94A" stroke-width=".7">
-          <circle cx="10" cy="7.8" r="2.1"/><circle cx="24" cy="6.4" r="2.1"/><circle cx="38" cy="7.8" r="2.1"/>
-        </g>
-        <path d="M24 2.8v3.2M13 9.8l-2 3.4M35 9.8l2 3.4" fill="none" stroke="#C84237" stroke-width="1.5" stroke-linecap="round"/>
-        <rect x="3" y="13" width="42" height="26" rx="7" fill="#FFF6E4" stroke="#C84237" stroke-width="2.2"/>
-        <rect x="7.2" y="17.2" width="33.6" height="17.6" rx="4.5" fill="none" stroke="#C84237" stroke-width="1" opacity=".32"/>
-        <path d="M16.4 23.4h9.4v6a3.6 3.6 0 0 1-3.6 3.6h-2.2a3.6 3.6 0 0 1-3.6-3.6z" fill="#C84237"/>
-        <path d="M26.4 24.9h1.9a2.5 2.5 0 0 1 0 5h-1.9" fill="none" stroke="#C84237" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M19.2 21c0-1.1.9-1.4.9-2.4M23 21c0-1.1.9-1.4.9-2.4" fill="none" stroke="#C84237" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
-      </svg>
+    <div class="logo lit" id="brandSign" aria-hidden="true">
+      <img src="icons/signboard.webp" alt="" width="256" height="256" decoding="async">
     </div>
     <div class="brand">
       <div class="kicker">Private coffee archive</div>
@@ -565,13 +597,38 @@
     </div>
   </div>
 
-  <div class="chiprow tight" id="featureChips">
-    <button class="chip" data-f="open">지금 영업중</button>
-    <button class="chip" data-f="parking">주차 가능</button>
-    <button class="chip" data-f="valet">발렛</button>
-    <button class="chip" data-f="pet">반려동물 동반</button>
-    <button class="chip" data-f="visited">가본 곳</button>
-    <button class="chip" data-f="unvisited">안 가본 곳</button>
+  <div class="chiprow cards" id="featureChips">
+    <button class="chip card on" data-f="all" aria-pressed="true">
+      <span class="thumb"><img src="icons/all.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="lb">전체</span>
+      <span class="chk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <button class="chip card" data-f="open" aria-pressed="false">
+      <span class="thumb"><img src="icons/open.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="lb">영업중</span>
+      <span class="chk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <button class="chip card" data-f="parking" aria-pressed="false">
+      <span class="thumb"><img src="icons/parking.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="lb">주차</span>
+      <span class="chk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <button class="chip card" data-f="pet" aria-pressed="false">
+      <span class="thumb"><img src="icons/pet.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="lb">반려동물</span>
+      <span class="chk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <button class="chip card" data-f="visited" aria-pressed="false">
+      <span class="thumb"><img src="icons/visited.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="lb">가본 곳</span>
+      <span class="chk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <button class="chip card" data-f="unvisited" aria-pressed="false">
+      <span class="thumb"><img src="icons/unvisited.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="lb">안 가본 곳</span>
+      <span class="chk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.6 10.4l3.4 3.4 7-7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <button class="chip mini" data-f="valet" aria-pressed="false">발렛</button>
   </div>
 
   <div class="chiprow" id="cityChips"></div>
@@ -1175,6 +1232,8 @@ function updateStats(){
   $('#stampPct').textContent = (visited/total*100).toFixed(1)+'%';
   $('#stampBar').style.width = (visited/total*100)+'%';
   $('#progBar').style.width = (visited/total*100)+'%';
+  const sign = document.getElementById('brandSign');
+  if(sign) sign.classList.toggle('lit', openNow > 0);
 }
 
 /* ---------------- event wiring (delegated) ---------------- */
@@ -1270,22 +1329,37 @@ document.addEventListener('keydown', ev=>{
 function resetFilters(){
   state.q=''; state.features.clear(); state.city='전체'; state.gu='전체'; state.tag=null;
   qin.value=''; $('#searchBox').classList.remove('has');
-  document.querySelectorAll('#featureChips .chip').forEach(b=>b.classList.remove('on'));
+  syncFeatureChips();
   buildCityChips(); buildGuChips(); buildTagChips(); render(); syncHdr();
 if(!storageOK){ const w = document.getElementById('storageWarn'); if(w) w.style.display='block'; }
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-/* feature chips */
+/* feature chips (Rayo visual menu cards) */
+function syncFeatureChips(featureChipsRoot){
+  const box = featureChipsRoot || document.getElementById('featureChips');
+  if(!box) return;
+  const none = state.features.size === 0;
+  box.querySelectorAll('.chip').forEach(b=>{
+    const f = b.dataset.f;
+    const on = f === 'all' ? none : state.features.has(f);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 $('#featureChips').querySelectorAll('.chip').forEach(b=>{
   b.onclick = ()=>{
     const f = b.dataset.f;
-    if(state.features.has(f)) state.features.delete(f); else state.features.add(f);
-    b.classList.toggle('on');
+    if(f === 'all'){
+      state.features.clear();
+    } else if(state.features.has(f)) state.features.delete(f);
+    else state.features.add(f);
+    syncFeatureChips();
     render();
     window.scrollTo({top:0, behavior:'smooth'});
   };
 });
+syncFeatureChips();
 
 /* search */
 const qin = $('#q');
