@@ -1762,7 +1762,7 @@ function updateMap(){
   const local = state.city !== '전체' || state.gu !== '전체';
   if(pts.length){
     if(local) fitPts(pts);
-    else if(myLoc && mapPinned){ /* leave the map where the user put it */ }
+    else if(mapPinned){ /* leave the map where the user put it */ }
     else if(myLoc && state.sort === 'near') centerOn(myLoc.lat, myLoc.lng, 15);
     else centerOn(MAP_HOME.lat, MAP_HOME.lng, MAP_HOME.zoom);
   }
@@ -1995,7 +1995,7 @@ function drawParkingMarkers(cafe){
     const el = parkMarkerEl(p);
     const ov = new kakao.maps.CustomOverlay({
       position: new kakao.maps.LatLng(p.lat, p.lng),
-      content: el, xAnchor:0.5, yAnchor:0.5, clickable:true, zIndex:6
+      content: el, xAnchor:0.5, yAnchor:0.5, clickable:true, zIndex:2
     });
     ov.setMap(map);
     el.addEventListener('click', ev=>{ ev.stopPropagation(); showParkInfo(p); });
