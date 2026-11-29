@@ -1665,13 +1665,18 @@ function placePopup(wrap){
   wrap.style.marginTop = '0px';
   const mr = mapEl.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
   const pad = 8;
+  const btnZone = 120;   // the 내 위치 button sits in the top-right corner of the map
   let dx = 0, dy = 0;
   if(wr.left < mr.left + pad) dx = (mr.left + pad) - wr.left;
   else if(wr.right > mr.right - pad) dx = (mr.right - pad) - wr.right;
+  if(wr.top < mr.top + 46 && (wr.right + dx) > mr.right - btnZone) dx = (mr.right - btnZone) - wr.right;
   if(wr.top < mr.top + pad) dy = (mr.top + pad) - wr.top;
   if(dx) wrap.style.marginLeft = Math.round(dx) + 'px';
   if(dy) wrap.style.marginTop = Math.round(dy) + 'px';
-  if(card) card.style.setProperty('--arrow', Math.round(-dx) + 'px');
+  if(card){
+    const lim = Math.max(10, card.offsetWidth / 2 - 14);
+    card.style.setProperty('--arrow', Math.round(Math.max(-lim, Math.min(lim, -dx))) + 'px');
+  }
 }
 
 function updateMap(){
