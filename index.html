@@ -373,8 +373,9 @@
   .dpchip{
     display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
     border-radius:999px;padding:3px 9px;border:1px solid #BFDEC9;background:#E7F3E9;color:#256B45;
-    white-space:nowrap;
+    white-space:nowrap;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;
   }
+  .msbadges{min-width:0}
   .dpchip em{font-style:normal;font-weight:600;opacity:.75;margin-left:2px}
   .dpchip.o{background:#FCEDD9;border-color:#EFCE9F;color:#9A5514}
   .dpchip.r{background:#FBE5E1;border-color:#EDBDB4;color:#9B2C1F}
@@ -1798,7 +1799,7 @@ window.addEventListener('resize', ()=>{
    Basemap: Kakao Maps JavaScript SDK (primary). Falls back to OpenStreetMap
    (Leaflet) when the SDK is blocked or its domain is not registered. */
 const KAKAO_KEY = '484f7f560c63bc35b9de34469f0927ad';
-const MAP_HOME = { lat:37.55, lng:126.99, zoom:11 };
+const MAP_HOME = { lat:37.5485, lng:126.985, zoom:12 };
 let map = null;
 let mapEngine = null;
 let mapReady = false, mapLoading = false;
@@ -1960,7 +1961,7 @@ function addKakaoPin(c, st){
   el.type = 'button';
   el.className = 'kpin pin-' + st.state;
   el.setAttribute('aria-label', c.name + ' · ' + st.label);
-  const d = st.state==='open' ? 13 : 11;
+  const d = st.state==='open' ? 12 : 10;
   el.style.width = d + 'px';
   el.style.height = d + 'px';
   el.style.background = colorOf(st);
@@ -1980,7 +1981,7 @@ function addKakaoPin(c, st){
 }
 function addLeafletPin(c, st){
   const m = L.circleMarker([c.lat, c.lng], {
-    radius: st.state==='open' ? 6.4 : 5,
+    radius: st.state==='open' ? 5.8 : 4.6,
     color: strokeOf(st),
     weight: 1.3,
     fillColor: colorOf(st),
@@ -2307,7 +2308,9 @@ function parkSummary(c){
     const {p, rt} = live[0];
     const avail = rtNum(rt.avail), total = rtNum(rt.total);
     const cls = avail <= 0 ? 'r' : (avail <= 5 ? 'o' : '');
-    return '<span class="dpchip '+cls+'">🅿️ '+esc(String(p.name||'주차장').replace(/\s*\(시\)|\s*\(구\)/g,'').trim())
+    let nm = String(p.name||'주차장').replace(/\s*\((시|구)\)/g,'').trim();
+    if(nm.length > 15) nm = nm.slice(0,15) + '…';
+    return '<span class="dpchip '+cls+'">🅿️ '+esc(nm)
       + ' 잔여 '+avail+'대'+(total?' / '+total+'면':'')
       + (p.distTxt?'<em>'+esc(p.distTxt)+'</em>':'')+'</span>';
   }
