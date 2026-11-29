@@ -1435,6 +1435,7 @@ function setView(v){
     initMap();
     if(myLoc && mapPinned && mapReady) centerOn(myLoc.lat, myLoc.lng, 15);
     updateMap();
+    if(mapReady) mapDrew = true;
     setTimeout(mapRelayout, 80);
   } else {
     mapRelayout();
@@ -1456,6 +1457,7 @@ let mapEngine = null;        // 'kakao' | 'leaflet'
 let mapReady = false, mapLoading = false;
 let layer = null;            // leaflet layerGroup
 let leafletPending = false; // leaflet.js is being fetched
+let mapDrew = false;        // the first marker draw has happened
 let kPins = [];              // kakao pin overlays
 let kPopup = null;           // open kakao popup overlay
 let meOverlay = null, meHalo = null, meDot = null;
@@ -1496,8 +1498,22 @@ function startKakao(){
   mapEngine = 'kakao'; mapReady = true; mapLoading = false;
   try{ map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); }catch(e){}
   try{ kakao.maps.event.addListener(map, 'click', mapClicked); }catch(e){}
+  /* The SDK refuses overlays until it has finished its first projection, so draw
+     once the map reports idle (with a timer as a fallback) instead of right away. */
+  try{ kakao.maps.event.addListener(map, 'idle', ensureDrawn); }catch(e){}
+  setTimeout(ensureDrawn, 150);
   mapRelayout();
-  if(state.view === 'map') updateMap();   // SDK arrived after the first draw
+}
+function ensureDrawn(){
+  if(mapDrew || state.view !== 'map') return;
+  try{
+    mapRelayout();
+    updateMap();
+    /* Kakao culls overlays outside the current view, so an empty overlay list only
+       means "drawn" when there is nothing to draw in the first place. */
+    mapDrew = kPins.length > 0 || CAFES.filter(matches).length === 0;
+  }catch(e){ /* the next idle event retries */ }
+}
 }
 
 const OSM = {
@@ -1529,7 +1545,7 @@ function buildLeaflet(){
   layer = L.layerGroup().addTo(map);
   mapEngine = 'leaflet'; mapReady = true; mapLoading = false;
   mapRelayout();
-  if(state.view === 'map') updateMap();   // the SDK arrived after the first draw
+  if(state.view === 'map'){ updateMap(); mapDrew = true; }   // the SDK arrived after the first draw
 }
 function mapFail(){
   if(mapReady) return;
@@ -1649,7 +1665,9 @@ function updateMap(){
   CAFES.filter(matches).forEach(c=>{
     if(c.lat == null || c.lng == null) return;
     const st = statusCache[c.sid];
-    if(mapEngine === 'kakao') addKakaoPin(c, st); else addLeafletPin(c, st);
+    try{
+      if(mapEngine === 'kakao') addKakaoPin(c, st); else addLeafletPin(c, st);
+    }catch(e){ /* one bad pin must not stop the rest */ }
     pts.push([c.lat, c.lng]);
   });
   const local = state.city !== '전체' || state.gu !== '전체';
