@@ -373,9 +373,10 @@
   .dpchip{
     display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
     border-radius:999px;padding:3px 9px;border:1px solid #BFDEC9;background:#E7F3E9;color:#256B45;
-    white-space:nowrap;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;max-width:100%;min-width:0;
   }
-  .msbadges{min-width:0}
+  .dpchip .dpt{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #msParkWrap{display:block;min-width:0;max-width:100%}
   .dpchip em{font-style:normal;font-weight:600;opacity:.75;margin-left:2px}
   .dpchip.o{background:#FCEDD9;border-color:#EFCE9F;color:#9A5514}
   .dpchip.r{background:#FBE5E1;border-color:#EDBDB4;color:#9B2C1F}
@@ -2295,9 +2296,9 @@ function parkBodyHtml(c){
 }
 function parkSummary(c){
   if(NB.parkSid !== c.sid || NB.parkStatus === 'idle') return '';
-  if(NB.parkStatus === 'loading') return '<span class="dpchip load">🅿️ 주변 주차장 찾는 중…</span>';
+  if(NB.parkStatus === 'loading') return '<span class="dpchip load"><span class="dpt">🅿️ 주변 주차장 찾는 중…</span></span>';
   if(NB.parkStatus === 'unsupported' || NB.parkStatus === 'error') return '';
-  if(NB.parkStatus === 'empty') return '<span class="dpchip plain">🅿️ 반경 350m 주차장 없음</span>';
+  if(NB.parkStatus === 'empty') return '<span class="dpchip plain"><span class="dpt">🅿️ 반경 350m 주차장 없음</span></span>';
   if(!NB.parks.length) return '';
   const live = [];
   NB.parks.forEach(p=>{
@@ -2310,11 +2311,11 @@ function parkSummary(c){
     const cls = avail <= 0 ? 'r' : (avail <= 5 ? 'o' : '');
     let nm = String(p.name||'주차장').replace(/\s*\((시|구)\)/g,'').trim();
     if(nm.length > 15) nm = nm.slice(0,15) + '…';
-    return '<span class="dpchip '+cls+'">🅿️ '+esc(nm)
-      + ' 잔여 '+avail+'대'+(total?' / '+total+'면':'')
+    return '<span class="dpchip '+cls+'"><span class="dpt">🅿️ '+esc(nm)
+      + ' 잔여 '+avail+'대'+(total?' / '+total+'면':'')+'</span>'
       + (p.distTxt?'<em>'+esc(p.distTxt)+'</em>':'')+'</span>';
   }
-  return '<span class="dpchip plain">🅿️ 주변 주차장 '+NB.parks.length+'곳</span>';
+  return '<span class="dpchip plain"><span class="dpt">🅿️ 주변 주차장 '+NB.parks.length+'곳</span></span>';
 }
 function nearbyHtml(c){
   const sid = esc(c.sid);
