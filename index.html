@@ -1455,6 +1455,7 @@ let map = null;              // kakao.maps.Map | L.Map
 let mapEngine = null;        // 'kakao' | 'leaflet'
 let mapReady = false, mapLoading = false;
 let layer = null;            // leaflet layerGroup
+let leafletPending = false; // leaflet.js is being fetched
 let kPins = [];              // kakao pin overlays
 let kPopup = null;           // open kakao popup overlay
 let meOverlay = null, meHalo = null, meDot = null;
@@ -1496,6 +1497,7 @@ function startKakao(){
   try{ map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT); }catch(e){}
   try{ kakao.maps.event.addListener(map, 'click', mapClicked); }catch(e){}
   mapRelayout();
+  if(state.view === 'map') updateMap();   // SDK arrived after the first draw
 }
 
 const OSM = {
@@ -1506,13 +1508,15 @@ const OSM = {
 function startLeaflet(){
   if(mapReady) return;
   if(typeof L !== 'undefined'){ buildLeaflet(); return; }
+  if(leafletPending) return;
+  leafletPending = true;
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
   document.head.appendChild(css);
   const s = document.createElement('script');
   s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.crossOrigin = '';
-  s.onload = ()=>{ mapLoading = false; buildLeaflet(); };
-  s.onerror = ()=>{ mapLoading = false; mapFail(); };
+  s.onload = ()=>{ leafletPending = false; mapLoading = false; buildLeaflet(); };
+  s.onerror = ()=>{ leafletPending = false; mapLoading = false; mapFail(); };
   document.head.appendChild(s);
 }
 function buildLeaflet(){
@@ -1524,6 +1528,8 @@ function buildLeaflet(){
   L.tileLayer(OSM.url, { maxZoom:19, subdomains:OSM.sub, attribution:OSM.attribution }).addTo(map);
   layer = L.layerGroup().addTo(map);
   mapEngine = 'leaflet'; mapReady = true; mapLoading = false;
+  mapRelayout();
+  if(state.view === 'map') updateMap();   // the SDK arrived after the first draw
 }
 function mapFail(){
   if(mapReady) return;
