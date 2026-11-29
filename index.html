@@ -2075,12 +2075,18 @@ function toggleRoadview(cafe){
     }
     try{
       if(!rvClient) rvClient = new kakao.maps.RoadviewClient();
-      rvClient.getNearestPanoId(new kakao.maps.LatLng(cafe.lat, cafe.lng), RV_RADIUS, panoId=>{
-        if(NB.rvSid !== cafe.sid) return;
-        if(panoId){ NB.rvPano = panoId; NB.rvStatus = 'done'; }
-        else { NB.rvPano = null; NB.rvStatus = 'none'; }
-        refreshDetailCard(cafe);
-      });
+      const pos = new kakao.maps.LatLng(cafe.lat, cafe.lng);
+      /* getNearestPanoId also hands back null when the lookup itself fails, so a
+         single empty answer is retried once before telling the user there is none */
+      const ask = attempt=>{
+        rvClient.getNearestPanoId(pos, RV_RADIUS, panoId=>{
+          if(NB.rvSid !== cafe.sid) return;
+          if(panoId){ NB.rvPano = panoId; NB.rvStatus = 'done'; refreshDetailCard(cafe); return; }
+          if(attempt < 1){ setTimeout(()=>{ if(NB.rvSid === cafe.sid) ask(attempt + 1); }, 900); return; }
+          NB.rvPano = null; NB.rvStatus = 'none'; refreshDetailCard(cafe);
+        });
+      };
+      ask(0);
     }catch(e){
       if(NB.rvSid === cafe.sid){ NB.rvStatus = 'error'; refreshDetailCard(cafe); }
     }
