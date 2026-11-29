@@ -2236,7 +2236,7 @@ function rtBarHtml(){
 function loadRealtimeParking(force, cb){
   const fresh = RT.at && (Date.now() - RT.at < RT_TTL);
   if(!force && (fresh || RT.status === 'loading')){ if(cb) cb(); return; }
-  if(typeof fetch !== 'function'){ RT.status = 'error'; RT.at = Date.now(); if(cb) cb(); return; }
+  if(typeof fetch !== 'function' || location.protocol === 'file:'){ RT.status = 'error'; RT.at = Date.now(); if(cb) cb(); return; }
   RT.status = 'loading';
   let done = false;
   const finish = ()=>{ if(done) return; done = true; if(cb) cb(); };
