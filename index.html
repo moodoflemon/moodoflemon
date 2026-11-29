@@ -2130,6 +2130,7 @@ function loadParks(cafe){
             id: d.id, name: d.place_name, url: d.place_url,
             distTxt: fmtParkDist(d.distance), dist: Number(d.distance) || 0,
             lat: Number(d.y), lng: Number(d.x),
+            addr: [d.address_name, d.road_address_name].filter(Boolean).join(' '),
             pub: /공영/.test(d.place_name || '')
           })).sort((a,b)=>a.dist-b.dist);
           NB.parkStatus = 'ok';
