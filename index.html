@@ -456,7 +456,7 @@
     min-width:158px;max-width:228px;font-family:var(--sans);text-align:left;
   }
   .kpop::after{
-    content:"";position:absolute;left:50%;bottom:-7px;width:11px;height:11px;margin-left:-6px;
+    content:"";position:absolute;left:calc(50% + var(--arrow,0px));bottom:-7px;width:11px;height:11px;margin-left:-6px;
     background:#FFFCF3;border-right:1px solid #EADFC9;border-bottom:1px solid #EADFC9;transform:rotate(45deg);
   }
   .kpop .kname{font-family:var(--serif);font-weight:700;font-size:14px;margin-bottom:3px;color:#8E2F22;line-height:1.25}
@@ -1460,6 +1460,7 @@ let leafletPending = false; // leaflet.js is being fetched
 let mapDrew = false;        // the first marker draw has happened
 let kPins = [];              // kakao pin overlays
 let kPopup = null;           // open kakao popup overlay
+let kPopupEl = null;         // its wrapper element (for edge clamping)
 let meOverlay = null, meHalo = null, meDot = null;
 
 function kakaoOK(){ return typeof kakao !== 'undefined' && kakao.maps && typeof kakao.maps.Map === 'function'; }
@@ -1501,6 +1502,7 @@ function startKakao(){
   /* The SDK refuses overlays until it has finished its first projection, so draw
      once the map reports idle (with a timer as a fallback) instead of right away. */
   try{ kakao.maps.event.addListener(map, 'idle', ensureDrawn); }catch(e){}
+  try{ kakao.maps.event.addListener(map, 'idle', ()=>{ if(kPopupEl) placePopup(kPopupEl); }); }catch(e){}
   setTimeout(ensureDrawn, 150);
   mapRelayout();
 }
@@ -1593,6 +1595,7 @@ function popupHtml(c){
 }
 function closePopup(){
   if(kPopup){ try{ kPopup.setMap(null); }catch(e){} kPopup = null; }
+  kPopupEl = null;
 }
 let popupOpenedAt = 0;
 function mapClicked(){
@@ -1646,8 +1649,28 @@ function openPopup(c){
     content: wrap, xAnchor:0.5, yAnchor:1, clickable:true, zIndex: 12
   });
   kPopup.setMap(map);
+  kPopupEl = wrap;
   popupOpenedAt = Date.now();
+  requestAnimationFrame(()=>placePopup(wrap));
   wrap.querySelector('.kpop-x').addEventListener('click', ev=>{ ev.stopPropagation(); closePopup(); });
+}
+/* keep the popup card inside the map box on narrow screens: slide it back in and
+   move the little arrow so it still points at the pin */
+function placePopup(wrap){
+  const mapEl = document.getElementById('map');
+  if(!mapEl || !wrap || !wrap.isConnected) return;
+  const card = wrap.firstElementChild;
+  wrap.style.marginLeft = '0px';
+  wrap.style.marginTop = '0px';
+  const mr = mapEl.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  const pad = 8;
+  let dx = 0, dy = 0;
+  if(wr.left < mr.left + pad) dx = (mr.left + pad) - wr.left;
+  else if(wr.right > mr.right - pad) dx = (mr.right - pad) - wr.right;
+  if(wr.top < mr.top + pad) dy = (mr.top + pad) - wr.top;
+  if(dx) wrap.style.marginLeft = Math.round(dx) + 'px';
+  if(dy) wrap.style.marginTop = Math.round(dy) + 'px';
+  if(card) card.style.setProperty('--arrow', Math.round(-dx) + 'px');
 }
 
 function updateMap(){
