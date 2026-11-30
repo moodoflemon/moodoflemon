@@ -423,6 +423,18 @@
   .srowt span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .srowt em{display:block;font-style:normal;font-size:10.5px;color:#7E2F42;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .snote{font-size:11.5px;color:var(--muted);padding:2px 2px 0}
+  .srow .unhide{
+    flex:0 0 auto;border:1px solid var(--line2);background:var(--card);color:#5C4739;border-radius:999px;
+    padding:5px 11px;font-size:11px;font-family:inherit;cursor:pointer;
+  }
+  .srow .unhide:active{background:var(--butter)}
+  .dhide{display:flex;justify-content:flex-end;padding:16px 16px 28px}
+  .hidebtn{
+    border:1px dashed var(--line2);background:transparent;color:#8A7A6B;border-radius:999px;
+    padding:6px 12px;font-size:11.5px;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .hidebtn:active{background:rgba(120,90,60,.08)}
 
   /* random */
   .randwrap{padding:4px var(--pad) 10px}
@@ -883,7 +895,7 @@
 <section class="view" id="view-saved">
   <header class="pagehead">
     <h1>내 기록</h1>
-    <p>도장·메모·태그는 이 브라우저에만 저장돼요.</p>
+    <p>도장·메모·태그·숨김은 이 브라우저에만 저장돼요.</p>
   </header>
 
   <div class="savedcard">
@@ -905,6 +917,7 @@
   <div class="sect" id="tagSection"></div>
   <div class="sect" id="visitedSection"></div>
   <div class="sect" id="memoSection"></div>
+  <div class="sect" id="hiddenSection"></div>
   <div class="sect">
     <p class="snote">‘내 위치’는 거리 계산에만 쓰고 어디에도 저장하지 않습니다. 데이터: 네이버 지도 공개 즐겨찾기 ‘커피☕️’ 422곳 · 영업시간·주차·반려동물 정보는 네이버 플레이스 기준(2026-11-26 수집).</p>
   </div>
@@ -989,10 +1002,10 @@ const isPopup = c => !!c && c.kind === 'popup';
 const STORE_KEY = 'secret-coffee-map-v1';
 let storageOK = true;
 try{ localStorage.setItem('__coffee_test','1'); localStorage.removeItem('__coffee_test'); }catch(e){ storageOK = false; }
-let store = { visited:{}, tags:{}, memos:{} };
+let store = { visited:{}, tags:{}, memos:{}, hidden:{} };
 try{
   const raw = localStorage.getItem(STORE_KEY);
-  if(raw){ const p = JSON.parse(raw); store.visited=p.visited||{}; store.memos=p.memos||{}; store.tags=p.tags||{}; }
+  if(raw){ const p = JSON.parse(raw); store.visited=p.visited||{}; store.memos=p.memos||{}; store.tags=p.tags||{}; store.hidden=p.hidden||{}; }
 }catch(e){}
 Object.keys(store.visited).forEach(sid=>{
   const v = store.visited[sid];
@@ -1007,6 +1020,21 @@ function saveStore(){
 const isVisited = sid => !!store.visited[sid];
 const memoOf = sid => store.memos[sid] || '';
 const tagsOf = sid => store.tags[sid] || [];
+/* 숨기기: 목록·지도·카운트에서 빼고 '내 기록'에서 되볼 수 있음 */
+const isHidden = sid => !!store.hidden[sid];
+function refreshChips(){
+  buildCityChips(); buildGuChips(); buildTagChips(); buildPopupStatusChips(scope());
+}
+function hidePlace(sid){
+  if(!BY_SID[sid] || isHidden(sid)) return;
+  store.hidden[sid] = Date.now();
+  saveStore(); refreshChips(); render(); renderSaved();
+}
+function unhidePlace(sid){
+  if(!store.hidden[sid]) return;
+  delete store.hidden[sid];
+  saveStore(); refreshChips(); render(); renderSaved();
+}
 
 /* ---------------- time & open status ---------------- */
 const WD = ['일','월','화','수','목','금','토'];
@@ -1277,10 +1305,12 @@ function computeStatuses(){
 }
 computeStatuses();
 function cafeOf(sid){ return BY_SID[sid] || null; }
-function scope(){ return CATS[state.cat].list; }
+function scope(){ return CATS[state.cat].list.filter(c=>!isHidden(c.sid)); }
+const visiblePlaces = () => PLACES.filter(c=>!isHidden(c.sid));
 
 /* ---------------- filters ---------------- */
 function matchesPopup(c){
+  if(isHidden(c.sid)) return false;
   const st = statusCache[c.sid];
   if(state.pstatus === 'ongoing' && st.phase !== 'open') return false;
   if(state.pstatus === 'soon' && !(st.phase === 'open' && st.daysLeft != null && st.daysLeft <= 7)) return false;
@@ -1298,6 +1328,7 @@ function matchesPopup(c){
 }
 
 function matches(c){
+  if(isHidden(c.sid)) return false;
   if(isPopup(c)) return matchesPopup(c);
   const st = statusCache[c.sid];
   if(state.features.has('open') && st.state !== 'open') return false;
@@ -1371,12 +1402,12 @@ const HOODS_POPUP = ['성수','홍대·연남','여의도','한남·이태원','
 function buildPopupChips(list){
   const counts = {};
   list.forEach(c=>{ counts[c.hood] = (counts[c.hood]||0)+1; });
-  let html = '';
+  let html = '<button class="chip'+(state.hood==='전체'?' on':'')+'" data-hood="전체" aria-pressed="'+(state.hood==='전체'?'true':'false')+'">전체 지역<span class="ct">'+list.length+'</span></button>';
   HOODS_POPUP.forEach(h=>{
     const n = counts[h]||0;
     if(!n) return;
     const on = state.hood === h;
-    html += '<button class="chip'+(on?' on':'')+'" data-hood="'+esc(h)+'">'+esc(h)+'<span class="ct">'+n+'</span></button>';
+    html += '<button class="chip'+(on?' on':'')+'" data-hood="'+esc(h)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(h)+'<span class="ct">'+n+'</span></button>';
   });
   $('#cityChips').innerHTML = html;
 }
@@ -1646,12 +1677,14 @@ function render(){
 
 function updateStats(){
   const meta = CATS[state.cat];
-  const list = meta.list;
+  const list = scope();
+  const totalVisible = visiblePlaces().length;
   let openNow = 0, visitedAll = 0;
   list.forEach(c=>{ const st = statusCache[c.sid];
     if(isPopup(c) ? st.phase === 'open' : st.state === 'open') openNow++;
   });
-  PLACES.forEach(c=>{ if(isVisited(c.sid)) visitedAll++; });
+  visiblePlaces().forEach(c=>{ if(isVisited(c.sid)) visitedAll++; });
+  const pct = totalVisible ? (visitedAll / totalVisible * 100) : 0;
   const set = (id, v)=>{ const el = document.getElementById(id); if(el) el.textContent = v; };
   set('openN', openNow);
   set('openLbl', isPopup({kind:state.cat}) ? '개 진행 중' : '곳 영업 중');
@@ -1660,16 +1693,16 @@ function updateStats(){
   set('brandWord', meta.word);
   set('totalN2', list.length);
   set('savedN', visitedAll);
-  set('savedTot', PLACES.length);
-  set('savedPct', (visitedAll / PLACES.length * 100).toFixed(1)+'%');
+  set('savedTot', totalVisible);
+  set('savedPct', pct.toFixed(1)+'%');
   const bar = document.getElementById('stampBar');
-  if(bar) bar.style.width = (visitedAll / PLACES.length * 100)+'%';
+  if(bar) bar.style.width = pct+'%';
   const sign = document.getElementById('brandSign');
   if(sign) sign.classList.toggle('lit', openNow > 0);
   const dot = document.getElementById('tabDot');
   if(dot) dot.classList.toggle('on', visitedAll > 0);
-  document.querySelectorAll('[data-catn]').forEach(el=>{ el.textContent = CATS[el.dataset.catn].list.length; });
-  document.querySelectorAll('[data-mapn]').forEach(el=>{ el.textContent = CATS[el.dataset.mapn].list.length; });
+  document.querySelectorAll('[data-catn]').forEach(el=>{ el.textContent = CATS[el.dataset.catn].list.filter(c=>!isHidden(c.sid)).length; });
+  document.querySelectorAll('[data-mapn]').forEach(el=>{ el.textContent = CATS[el.dataset.mapn].list.filter(c=>!isHidden(c.sid)).length; });
 }
 
 /* ---------------- saved tab ---------------- */
@@ -1686,8 +1719,9 @@ function savedRow(c, note){
     + '</button>';
 }
 function renderSaved(){
-  const visited = PLACES.filter(c=>isVisited(c.sid)).sort((a,b)=> (store.visited[b.sid]||0)-(store.visited[a.sid]||0));
-  const memoed = PLACES.filter(c=>memoOf(c.sid)).sort((a,b)=> (a.name||'').localeCompare(b.name||'','ko'));
+  const visible = visiblePlaces();
+  const visited = visible.filter(c=>isVisited(c.sid)).sort((a,b)=> (store.visited[b.sid]||0)-(store.visited[a.sid]||0));
+  const memoed = visible.filter(c=>memoOf(c.sid)).sort((a,b)=> (a.name||'').localeCompare(b.name||'','ko'));
   const tagCounts = {};
   Object.keys(store.tags).forEach(sid=>{
     if(!BY_SID[sid]) return;
@@ -1715,6 +1749,26 @@ function renderSaved(){
     + (memoed.length
         ? '<div class="slist">' + memoed.map(c=>savedRow(c, memoOf(c.sid))).join('') + '</div>'
         : '<p class="snote">남긴 메모가 없어요. 상세 화면 아래 ‘나만의 한 줄 메모’에 적어 두면 여기에 모여요.</p>');
+
+  const hs = document.getElementById('hiddenSection');
+  if(hs){
+    const hiddenList = PLACES.filter(c=>isHidden(c.sid)).sort((a,b)=> (store.hidden[b.sid]||0)-(store.hidden[a.sid]||0));
+    hs.innerHTML = '<h2>숨긴 곳 <span class="line"></span><span class="n">'+hiddenList.length+'</span></h2>'
+      + (hiddenList.length
+          ? '<div class="slist">' + hiddenList.map(hiddenRow).join('') + '</div>'
+            + '<p class="snote">‘복구’를 누르면 피드·지도에 다시 나와요.</p>'
+          : '<p class="snote">숨긴 곳이 없어요. 상세 화면 아래 ‘🫣 숨기기’를 누르면 여기로 옮겨집니다.</p>');
+  }
+}
+
+function hiddenRow(c){
+  const sub = isPopup(c) ? [c.hood, periodFull(c)].filter(Boolean).join(' · ')
+                         : [c.city, c.gu].filter(Boolean).join(' ');
+  return '<div class="srow" style="cursor:default">'
+    + (c.thumb ? '<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(c.thumb)+'" alt="">' : '<img alt="">')
+    + '<span class="srowt"><b>'+esc(c.name)+'</b><span>'+esc([CATS[c.kind].emoji+' '+CATS[c.kind].label, sub].filter(Boolean).join(' · '))+'</span></span>'
+    + '<button class="unhide" data-unhide="'+esc(c.sid)+'">복구</button>'
+    + '</div>';
 }
 
 /* ---------------- random tab ---------------- */
@@ -1817,7 +1871,8 @@ function popupDetailHtml(p){
     +     tagsOf(p.sid).map(t=>'<span class="mytag">#'+esc(t)+'<button data-rmtag="'+esc(t)+'">×</button></span>').join('')
     +     '<input class="taginput" data-taginput="'+esc(p.sid)+'" placeholder="+ 태그" enterkeyhint="done">'
     +   '</div></div>'
-    + '</div>';
+    + '</div>'
+    + '<div class="dhide"><button class="hidebtn" data-hide="'+esc(p.sid)+'">🫣 숨기기</button></div>';
 }
 
 function detailHtml(c){
@@ -1891,7 +1946,8 @@ function detailHtml(c){
     +     tags.map(t=>'<span class="mytag">#'+esc(t)+'<button data-rmtag="'+esc(t)+'">×</button></span>').join('')
     +     '<input class="taginput" data-taginput="'+esc(c.sid)+'" placeholder="+ 태그" enterkeyhint="done">'
     +   '</div></div>'
-    + '</div>';
+    + '</div>'
+    + '<div class="dhide"><button class="hidebtn" data-hide="'+esc(c.sid)+'">🫫 숨기기</button></div>';
 }
 
 function renderDetail(cafe, keepScroll){
@@ -1985,9 +2041,17 @@ document.addEventListener('click', ev=>{
 
   /* popup status / hood chips */
   const psb = ev.target.closest('[data-pstatus]');
-  if(psb){ state.pstatus = psb.dataset.pstatus; buildPopupStatusChips(scope()); render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  if(psb){
+    const k = psb.dataset.pstatus;
+    state.pstatus = (state.pstatus === k) ? 'all' : k;   /* 이미 켜진 상태 칩을 다시 누르면 전체로 */
+    buildPopupStatusChips(scope()); render(); window.scrollTo({top:0, behavior:'smooth'}); return;
+  }
   const hdb = ev.target.closest('[data-hood]');
-  if(hdb){ state.hood = hdb.dataset.hood; buildCityChips(); render(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  if(hdb){
+    const h = hdb.dataset.hood;
+    state.hood = (state.hood === h) ? '전체' : h;        /* 이미 선택된 지역 칩을 다시 누르면 전체 지역으로 */
+    buildCityChips(); render(); window.scrollTo({top:0, behavior:'smooth'}); return;
+  }
 
   /* nearby controls first (they carry their own data-* attributes) */
   const nbb = ev.target.closest('[data-park],[data-parkmap],[data-parktoggle],[data-rv],[data-rvclose]');
@@ -1996,6 +2060,28 @@ document.addEventListener('click', ev=>{
   /* detail open */
   const op = ev.target.closest('[data-open]');
   if(op){ ev.preventDefault(); ev.stopPropagation(); closeMapSheet(); openDetail(op.dataset.open); return; }
+
+  /* 숨기기 / 복구 */
+  const hb = ev.target.closest('[data-hide]');
+  if(hb){
+    ev.preventDefault(); ev.stopPropagation();
+    const sid = hb.dataset.hide;
+    const hc = cafeOf(sid);
+    if(!hc) return;
+    if(!confirm('‘'+hc.name+'’을(를) 목록에서 숨길까요?\n‘내 기록 → 숨긴 곳’에서 언제든 되살릴 수 있어요.')) return;
+    closeDetail();
+    hidePlace(sid);
+    toast('숨겼어요. 내 기록 → 숨긴 곳에서 복구할 수 있어요.', 2600);
+    return;
+  }
+  const uh = ev.target.closest('[data-unhide]');
+  if(uh){
+    ev.preventDefault(); ev.stopPropagation();
+    const uc = cafeOf(uh.dataset.unhide);
+    unhidePlace(uh.dataset.unhide);
+    toast((uc ? '‘'+uc.name+'’' : '') + ' 다시 보여요.', 1800);
+    return;
+  }
 
   /* stamp */
   const sp = ev.target.closest('[data-stamp]');
@@ -2034,15 +2120,22 @@ document.addEventListener('click', ev=>{
   /* region chips */
   const cc = ev.target.closest('[data-city]');
   if(cc){
-    state.city = cc.dataset.city || '전체';
-    state.gu = cc.dataset.gu || '전체';
+    const cCity = cc.dataset.city || '전체';
+    const cGu = cc.dataset.gu || '전체';
+    if(state.city === cCity && state.gu === cGu){        /* 이미 선택된 동네 칩을 다시 누르면 전체로 */
+      state.city = '전체'; state.gu = '전체';
+    } else {
+      state.city = cCity;
+      state.gu = cGu;
+    }
     buildCityChips(); buildGuChips(); render();
     window.scrollTo({top:0, behavior:'smooth'});
     return;
   }
   const gc = ev.target.closest('[data-gu]');
   if(gc){
-    state.gu = gc.dataset.gu || '전체';
+    const gGu = gc.dataset.gu || '전체';
+    state.gu = (state.gu === gGu || gGu === '전체') ? '전체' : gGu;   /* 켜진 구를 다시 누르면 그 시 전체로 */
     buildCityChips(); buildGuChips(); render();
     window.scrollTo({top:0, behavior:'smooth'});
     return;
@@ -3007,7 +3100,7 @@ function handleNearbyClick(el){
 
 /* ---------------- backup ---------------- */
 document.getElementById('btnExport').addEventListener('click', ()=>{
-  const data = { app:'secret-coffee-map', version:1, exportedAt:new Date().toISOString(), visited:store.visited, memos:store.memos, tags:store.tags };
+  const data = { app:'secret-coffee-map', version:2, exportedAt:new Date().toISOString(), visited:store.visited, memos:store.memos, tags:store.tags, hidden:store.hidden };
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
   const a = document.createElement('a');
   const d = new Date();
@@ -3024,23 +3117,24 @@ document.getElementById('fileIn').addEventListener('change', e=>{
   reader.onload = ()=>{
     try{
       const p = JSON.parse(reader.result);
-      const v = p.visited||{}, m = p.memos||{}, t = p.tags||{};
+      const v = p.visited||{}, m = p.memos||{}, t = p.tags||{}, h = p.hidden||{};
       const replace = confirm('확인을 누르면 기존 기록을 백업 파일로 덮어씁니다.\n취소를 누르면 기존 기록에 합칩니다.');
-      if(replace){ store.visited={}; store.memos={}; store.tags={}; }
+      if(replace){ store.visited={}; store.memos={}; store.tags={}; store.hidden={}; }
       Object.keys(v).forEach(k=>{ store.visited[k] = v[k]; });
       Object.keys(m).forEach(k=>{ if(m[k]) store.memos[k]=m[k]; });
       Object.keys(t).forEach(k=>{ store.tags[k]=Array.from(new Set([...(store.tags[k]||[]), ...(t[k]||[])])); });
+      Object.keys(h).forEach(k=>{ store.hidden[k] = h[k]; });
       saveStore();
       buildTagChips(); render(); renderSaved();
-      alert('가져왔어요. 도장 '+Object.keys(store.visited).length+'곳, 메모 '+Object.keys(store.memos).length+'개.');
+      alert('가져왔어요. 도장 '+Object.keys(store.visited).length+'곳, 메모 '+Object.keys(store.memos).length+'개, 숨김 '+Object.keys(store.hidden).length+'곳.');
     }catch(err){ alert('백업 파일을 읽지 못했어요: '+err.message); }
   };
   reader.readAsText(f);
   e.target.value='';
 });
 document.getElementById('btnReset').addEventListener('click', ()=>{
-  if(!confirm('가본 곳·메모·태그 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
-  store = { visited:{}, tags:{}, memos:{} };
+  if(!confirm('가본 곳·메모·태그·숨김 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
+  store = { visited:{}, tags:{}, memos:{}, hidden:{} };
   saveStore(); buildTagChips(); render(); renderSaved();
 });
 document.getElementById('randAgain').addEventListener('click', renderRandom);
