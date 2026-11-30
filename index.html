@@ -1327,7 +1327,8 @@ function sortList(arr){
   if(state.sort === 'end'){
     return arr.sort((a,b)=>{
       const sa = statusCache[a.sid], sb = statusCache[b.sid];
-      const ra = sa.phase === 'upcoming' ? 0 : 1, rb = sb.phase === 'upcoming' ? 0 : 1;
+      const rankOf = s => s.phase === 'open' ? 0 : (s.phase === 'upcoming' ? 1 : 2);
+      const ra = rankOf(sa), rb = rankOf(sb);
       if(ra !== rb) return ra - rb;
       return (a.end||'').localeCompare(b.end||'')
         || (a.start||'').localeCompare(b.start||'') || byName(a,b);
@@ -1522,6 +1523,11 @@ function tagShort(t, n){
   const s = String(t||'').trim();
   return s.length > (n||9) ? s.slice(0, n||9) + '…' : s;
 }
+function popupTag(p){
+  const ts = (p.tags||[]).filter(t=>t && !/팝업|store/i.test(t));
+  const pick = ts[0] || '';
+  return pick ? tagShort(pick, 8) : '';
+}
 
 function popupCardHtml(p, i){
   const st = statusCache[p.sid];
@@ -1548,7 +1554,7 @@ function popupCardHtml(p, i){
     + '<button class="cbody" data-open="'+esc(p.sid)+'">'
     +   '<span class="cname"><span class="nm">'+esc(p.name)+'</span><span class="cgu">'+esc(p.hood)+'</span></span>'
     +   '<span class="cmeta">'+esc(periodFull(p))+(dd!=null ? ' · '+fmtDist(dd) : '')+'</span>'
-    +   ((dday || (p.tags||[]).length) ? '<span class="ctags">'+dday+((p.tags||[]).length ? '<span class="ctag">'+esc(tagShort(p.tags[0]))+'</span>' : '')+'</span>' : '')
+    +   ((dday || popupTag(p)) ? '<span class="ctags">'+dday+(popupTag(p) ? '<span class="ctag">'+esc(popupTag(p))+'</span>' : '')+'</span>' : '')
     + '</button>'
     + '</article>';
 }
