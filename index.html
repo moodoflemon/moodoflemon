@@ -703,6 +703,120 @@
   .ptagrow{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
   .ptagrow .ctag{background:rgba(108,92,224,.09);color:#584AB8}
 
+  /* ---------------- 🚗 가는 길에 들르기 (route) ---------------- */
+  .qchip.routeon{
+    background:#6E4A7E;border-color:#6E4A7E;color:#FFF7EC;
+    box-shadow:0 8px 18px -10px rgba(90,50,110,.9);
+  }
+  .routepanel{
+    pointer-events:auto;display:none;margin-top:8px;padding:10px 12px 11px;
+    background:rgba(255,252,243,.94);
+    backdrop-filter:saturate(170%) blur(20px);-webkit-backdrop-filter:saturate(170%) blur(20px);
+    border:1px solid rgba(255,255,255,.8);border-radius:18px;
+    box-shadow:0 18px 38px -22px rgba(60,34,22,.8);
+  }
+  .routepanel.on{display:block;animation:rIn .2s ease both}
+  @keyframes rIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  .rhead{display:flex;align-items:center;gap:7px;margin:0 1px 8px}
+  .rhead .rtitle{font-size:12px;font-weight:800;letter-spacing:-.03em;color:#5E3D6E}
+  .rhead .rsub{flex:1;min-width:0;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rclose{border:0;background:transparent;color:#B3A392;font-size:17px;line-height:1;cursor:pointer;padding:0 3px}
+  .rfield{position:relative;display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .rlab{flex:0 0 28px;font-size:10px;font-weight:800;letter-spacing:-.02em;color:#8B7461}
+  .rbox{
+    flex:1;min-width:0;display:flex;align-items:center;gap:5px;
+    background:#FFFCF3;border:1px solid var(--line2);border-radius:11px;padding:5px 5px 5px 10px;
+    transition:.16s;
+  }
+  .rbox:focus-within{border-color:#6E4A7E;box-shadow:0 0 0 3px rgba(110,74,126,.1)}
+  .rbox input{
+    flex:1;min-width:0;border:0;background:transparent;outline:none;
+    font-size:12.5px;color:var(--ink);font-family:inherit;padding:2px 0;
+  }
+  .rbox input::placeholder{color:#BFAF9C}
+  .rmy{
+    flex:0 0 auto;border:0;background:rgba(110,74,126,.1);color:#5E3D6E;
+    font-size:10px;font-weight:800;letter-spacing:-.02em;border-radius:999px;
+    padding:4px 8px;cursor:pointer;white-space:nowrap;
+  }
+  .rmy:active{transform:scale(.97)}
+  .rsug{
+    position:absolute;left:36px;right:0;top:calc(100% + 3px);z-index:14;display:none;
+    background:#FFFCF3;border:1px solid var(--line2);border-radius:12px;
+    box-shadow:0 18px 32px -18px rgba(60,34,22,.85);max-height:212px;overflow-y:auto;
+  }
+  .rsug.on{display:block}
+  .rsug button{
+    display:block;width:100%;text-align:left;border:0;background:transparent;
+    padding:8px 11px;cursor:pointer;border-bottom:1px solid #F1E7D3;font-family:inherit;
+  }
+  .rsug button:last-child{border-bottom:0}
+  .rsug button:active{background:#FBF4E5}
+  .rsug b{display:block;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rsug span{display:block;font-size:9.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rsug .rnone{font-size:10.5px;color:var(--muted);padding:10px 11px}
+  .rrow{display:flex;align-items:center;gap:6px;margin-top:9px}
+  .rradii{display:flex;gap:4px}
+  .rchip{
+    border:1px solid var(--line2);background:#FFFCF3;color:#6E594D;border-radius:999px;
+    padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
+    font-family:inherit;transition:.15s;white-space:nowrap;
+  }
+  .rchip.on{background:#6E4A7E;border-color:#6E4A7E;color:#FFF7EC;box-shadow:0 4px 10px -6px rgba(90,50,110,.9)}
+  .rgo{
+    margin-left:auto;border:0;background:#6E4A7E;color:#FFF7EC;font-weight:800;font-size:11px;
+    border-radius:999px;padding:6px 14px;cursor:pointer;font-family:inherit;
+    box-shadow:0 6px 14px -8px rgba(90,50,110,.95);white-space:nowrap;
+  }
+  .rgo:active{transform:scale(.97)}
+  .rreset{
+    border:1px solid var(--line2);background:transparent;color:#8B7461;font-weight:700;
+    font-size:10px;border-radius:999px;padding:6px 10px;cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+  .routesum{
+    pointer-events:auto;display:none;align-items:center;gap:6px;margin-top:8px;
+    background:rgba(255,252,243,.93);
+    backdrop-filter:saturate(170%) blur(18px);-webkit-backdrop-filter:saturate(170%) blur(18px);
+    border:1px solid rgba(110,74,126,.24);border-radius:999px;padding:5px 6px 5px 13px;
+    box-shadow:0 14px 30px -22px rgba(60,34,22,.85);
+  }
+  .routesum.on{display:flex}
+  .rsumtxt{flex:1;min-width:0;font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:#5E3D6E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rbadge{
+    width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    font:800 11px/1 var(--sans);letter-spacing:0;color:#FFF7EC;background:#3B2A22;
+    border:2px solid #FFFCF3;box-shadow:0 3px 9px -2px rgba(60,34,22,.65);
+  }
+  .rbadge.e{background:#B4512F}
+  .routebar{
+    position:fixed;left:50%;bottom:calc(var(--tabh) + var(--safe) + 10px);
+    width:calc(100% - 24px);max-width:480px;z-index:1175;
+    transform:translate(-50%,150%);opacity:0;pointer-events:none;
+    transition:transform .32s cubic-bezier(.2,.85,.2,1),opacity .2s;
+    background:rgba(255,252,243,.95);
+    backdrop-filter:saturate(170%) blur(22px);-webkit-backdrop-filter:saturate(170%) blur(22px);
+    border:1px solid rgba(110,74,126,.22);border-radius:20px;
+    box-shadow:0 26px 52px -26px rgba(60,30,20,.65);padding:7px 10px 9px;
+  }
+  .routebar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+  .rbhead{display:flex;align-items:center;gap:7px;padding:2px 1px 6px}
+  .rbtitle{display:flex;align-items:baseline;gap:3px;font-size:10px;color:#7C6552;white-space:nowrap}
+  .rbtitle b{font-family:var(--serif);font-size:17px;font-weight:700;color:#6E4A7E;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+  .rbhead .rradii{margin-left:auto}
+  .rlink{border:0;background:transparent;color:#8B7461;font-size:10px;font-weight:700;text-decoration:underline;cursor:pointer;padding:2px 1px;font-family:inherit;white-space:nowrap}
+  .rblist{max-height:31vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px}
+  .rbrow{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    border:1px solid #EFE4D0;background:#FFFCF3;border-radius:12px;padding:6px 9px;
+    cursor:pointer;font-family:inherit;
+  }
+  .rbrow:active{transform:scale(.99);background:#FBF4E5}
+  .rbem{flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#FBF4E5;font-size:11px}
+  .rbt{flex:1;min-width:0}
+  .rbt b{display:block;font-size:11.5px;font-weight:700;color:#2E1D16;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+  .rbt span{display:block;font-size:9.5px;color:#8B7461;margin-top:1px;font-variant-numeric:tabular-nums}
+  .rbd{flex:0 0 auto;font-size:9px;font-weight:800;color:#5E3D6E;background:rgba(110,74,126,.1);border-radius:999px;padding:2px 6px;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
   /* ---------- responsive ---------- */
   @media (max-width:380px){
     .feed{gap:8px}
@@ -713,6 +827,7 @@
   @media (max-width:520px){
     .search input{font-size:16px}
     .glassbar input{font-size:16px}
+    .rbox input{font-size:16px}
     .notebox{font-size:16px}
     .taginput{font-size:16px;width:104px}
     select.sort{font-size:13px}
@@ -840,6 +955,7 @@
       <button class="clr" id="qmclr" aria-label="지우기">×</button>
     </div>
     <div class="mapchips">
+      <button class="qchip" id="routeBtn" aria-pressed="false" aria-controls="routePanel">🚗 가는 길</button>
       <button class="qchip" data-f="open" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
         영업중
@@ -861,6 +977,44 @@
       <button class="catbtn on" data-mapcat="coffee" aria-pressed="true"><span class="em">☕</span><span class="nm">커피</span><span class="cn" data-mapn="coffee">422</span></button>
       <button class="catbtn on" data-mapcat="bread" aria-pressed="true"><span class="em">🍞</span><span class="nm">빠아앙</span><span class="cn" data-mapn="bread">0</span></button>
       <button class="catbtn on" data-mapcat="popup" aria-pressed="true"><span class="em">🎪</span><span class="nm">팝업</span><span class="cn" data-mapn="popup">0</span></button>
+    </div>
+
+    <div class="routepanel" id="routePanel" aria-hidden="true">
+      <div class="rhead">
+        <span class="rtitle">🚗 가는 길에 들르기</span>
+        <span class="rsub">두 지점 사이 반경 안의 곳만</span>
+        <button class="rclose" id="routePanelClose" aria-label="경로 입력 닫기">×</button>
+      </div>
+      <div class="rfield" id="rfieldA">
+        <span class="rlab">출발</span>
+        <div class="rbox">
+          <input id="routeA" type="search" placeholder="출발지 검색 (예: 합정역)" autocomplete="off" enterkeyhint="search">
+          <button class="rmy" id="routeAHere" type="button">📍 내 위치 쓰기</button>
+        </div>
+        <div class="rsug" id="routeASug" role="listbox" aria-label="출발지 검색 결과"></div>
+      </div>
+      <div class="rfield" id="rfieldB">
+        <span class="rlab">도착</span>
+        <div class="rbox">
+          <input id="routeB" type="search" placeholder="도착지 검색 (예: 성수역)" autocomplete="off" enterkeyhint="search">
+        </div>
+        <div class="rsug" id="routeBSug" role="listbox" aria-label="도착지 검색 결과"></div>
+      </div>
+      <div class="rrow">
+        <span class="rlab" style="flex:0 0 auto">반경</span>
+        <div class="rradii" id="routeRadiiPanel">
+          <button class="rchip" type="button" data-radius="1">1km</button>
+          <button class="rchip on" type="button" data-radius="2">2km</button>
+          <button class="rchip" type="button" data-radius="3">3km</button>
+        </div>
+        <button class="rgo" id="routeApply" type="button">적용</button>
+        <button class="rreset" id="routeClear" type="button">해제</button>
+      </div>
+    </div>
+    <div class="routesum" id="routeSum" aria-hidden="true">
+      <span class="rsumtxt" id="routeSumTxt">—</span>
+      <button class="rchip" id="routeEdit" type="button">수정</button>
+      <button class="rreset" id="routeClear2" type="button">해제</button>
     </div>
   </div>
   <button class="legendbtn" id="legendBtn" aria-expanded="false">범례</button>
@@ -888,6 +1042,19 @@
       <button class="btn primary" id="msDetail">상세보기</button>
       <a class="btn" id="msTmap" href="#">티맵 길찾기</a>
     </div>
+  </div>
+
+  <div class="routebar" id="routeBar" aria-hidden="true">
+    <div class="rbhead">
+      <span class="rbtitle"><b id="routeBarN">0</b><span>곳 · 경로 주변</span></span>
+      <div class="rradii" id="routeRadiiBar">
+        <button class="rchip" type="button" data-radius="1">1km</button>
+        <button class="rchip on" type="button" data-radius="2">2km</button>
+        <button class="rchip" type="button" data-radius="3">3km</button>
+      </div>
+      <button class="rlink" id="routeBarClear" type="button">해제</button>
+    </div>
+    <div class="rblist" id="routeBarList"></div>
   </div>
 </section>
 
@@ -2011,6 +2178,7 @@ function setView(v){
     if(mapReady) mapDrew = true;
     setTimeout(mapRelayout, 80);
     setTimeout(mapRelayout, 300);
+    if(typeof route !== 'undefined') syncRouteUI();
   }
   if(v === 'feed'){ resetFeed(); window.scrollTo({top:0}); }
   if(v === 'saved'){ renderSaved(); window.scrollTo({top:0}); }
@@ -2466,6 +2634,7 @@ function openPopup(c){
   document.getElementById('msTmap').href = 'tmap://route?goalname='+encodeURIComponent(c.name||'')+'&goalx='+c.lng+'&goaly='+c.lat;
   document.getElementById('mapSheet').classList.add('on');
   document.getElementById('mapSheet').setAttribute('aria-hidden','false');
+  if(typeof route !== 'undefined' && route.active){ route.barHidden = true; hideRouteBar(); }
   const wrapEl = document.getElementById('msParkWrap');
   const paint = ()=>{ if(wrapEl) wrapEl.innerHTML = parkSummary(c) || '<span class="dpchip plain">🅿️ 상세에서 주변 주차장 보기</span>'; };
   paint();
@@ -2476,6 +2645,10 @@ function closeMapSheet(){
   if(!s) return;
   s.classList.remove('on');
   s.setAttribute('aria-hidden','true');
+  if(typeof route !== 'undefined' && route.active){
+    route.barHidden = false;
+    setTimeout(()=>{ if(route.active && !document.getElementById('mapSheet').classList.contains('on')) renderRouteBar(); }, 60);
+  }
 }
 function mapClicked(){
   closeMapSheet();
@@ -2518,6 +2691,9 @@ function addLeafletPin(c, st){
   m.on('click', ()=>{ openPopup(c); });
   m.addTo(layer);
 }
+function mapFiltered(){
+  return PLACES.filter(c=> state.mapCats.has(c.kind) && matches(c));
+}
 function updateMap(){
   initMap();
   if(!mapReady) return;
@@ -2529,7 +2705,7 @@ function updateMap(){
     layer.clearLayers();
   }
   const pts = [];
-  PLACES.filter(c=> state.mapCats.has(c.kind) && matches(c)).forEach(c=>{
+  mapFiltered().forEach(c=>{
     if(c.lat == null || c.lng == null) return;
     const st = statusCache[c.sid];
     try{
@@ -2537,6 +2713,12 @@ function updateMap(){
     }catch(e){}
     pts.push([c.lat, c.lng]);
   });
+  if(route.active){
+    drawRoute();
+    renderRouteBar();
+    drawMe(false);
+    return;
+  }
   const local = state.city !== '전체' || state.gu !== '전체' || (isPopup({kind:state.cat}) && state.hood !== '전체');
   if(pts.length){
     if(local) fitPts(pts);
@@ -2599,6 +2781,298 @@ function locateMe(){
   requestLocation();
 }
 document.getElementById('btnLoc').addEventListener('click', locateMe);
+
+/* ---------------- 🚗 가는 길에 들르기 (route filter) ---------------- */
+var route = { active:false, panel:false, A:null, B:null, radius:2, barHidden:false };
+let routeOv = [], routePlacesSvc = null, routeGeoSvc = null;
+
+function rEl(id){ return document.getElementById(id); }
+function rKm(v){ return (v == null || isNaN(v)) ? '—' : v.toFixed(1) + 'km'; }
+
+/* flat-earth projection around the A→B line (km); good to a few metres over city distances */
+function segGeom(p, A, B){
+  const cosLat = Math.cos((A.lat + B.lat) / 2 * Math.PI / 180);
+  const vx = (B.lng - A.lng) * cosLat * 111.320;
+  const vy = (B.lat - A.lat) * 110.574;
+  const px = (p.lng - A.lng) * cosLat * 111.320;
+  const py = (p.lat - A.lat) * 110.574;
+  const vv = vx*vx + vy*vy;
+  let t = vv ? (px*vx + py*vy) / vv : 0;
+  t = Math.max(0, Math.min(1, t));
+  const fx = t*vx, fy = t*vy;
+  const perp = Math.sqrt((px-fx)*(px-fx) + (py-fy)*(py-fy));
+  return { t:t, along:t*Math.sqrt(vv), perp:perp, len:Math.sqrt(vv) };
+}
+
+function routeHits(){
+  if(!route.active || !route.A || !route.B) return [];
+  const r = route.radius;
+  return mapFiltered()
+    .filter(c=> c.lat != null && c.lng != null && !isHidden(c.sid))
+    .map(c=> ({ c:c, g:segGeom(c, route.A, route.B) }))
+    .filter(x=> x.g.perp <= r)
+    .sort((a,b)=> a.g.along - b.g.along || a.g.perp - b.g.perp);
+}
+
+function clearRouteDraw(){
+  routeOv.forEach(o=>{ try{ if(mapEngine === 'kakao') o.setMap(null); else o.remove(); }catch(e){} });
+  routeOv = [];
+}
+function routeBadge(txt, cls){
+  const el = document.createElement('div');
+  el.className = 'rbadge ' + cls;
+  el.textContent = txt;
+  return el;
+}
+function drawRoute(){
+  if(!route.active || !route.A || !route.B) return;
+  if(!mapReady || !map) return;
+  clearRouteDraw();
+  if(mapEngine === 'kakao'){
+    const pa = new kakao.maps.LatLng(route.A.lat, route.A.lng);
+    const pb = new kakao.maps.LatLng(route.B.lat, route.B.lng);
+    const casing = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:8, strokeColor:'#FFFCF3', strokeOpacity:.95, strokeStyle:'solid', zIndex:1 });
+    const line = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:3.4, strokeColor:'#6E4A7E', strokeOpacity:.95, strokeStyle:'solid', zIndex:2, endArrow:true });
+    const sa = new kakao.maps.CustomOverlay({ map:map, position:pa, content:routeBadge('S','s'), xAnchor:.5, yAnchor:.5, zIndex:6, clickable:false });
+    const sb = new kakao.maps.CustomOverlay({ map:map, position:pb, content:routeBadge('E','e'), xAnchor:.5, yAnchor:.5, zIndex:6, clickable:false });
+    routeOv = [casing, line, sa, sb];
+  } else if(typeof L !== 'undefined' && layer){
+    const la = L.latLng(route.A.lat, route.A.lng), lb = L.latLng(route.B.lat, route.B.lng);
+    routeOv.push(L.polyline([la, lb], { color:'#FFFCF3', weight:8, opacity:.95 }).addTo(layer));
+    routeOv.push(L.polyline([la, lb], { color:'#6E4A7E', weight:3.4, opacity:.95 }).addTo(layer));
+    routeOv.push(L.marker(la, { icon:L.divIcon({ className:'', html:'<div class="rbadge s">S</div>', iconSize:[26,26], iconAnchor:[13,13] }) }).addTo(layer));
+    routeOv.push(L.marker(lb, { icon:L.divIcon({ className:'', html:'<div class="rbadge e">E</div>', iconSize:[26,26], iconAnchor:[13,13] }) }).addTo(layer));
+  }
+}
+function fitRoute(){
+  if(!mapReady || !map || !route.A || !route.B) return;
+  if(mapEngine === 'kakao'){
+    const b = new kakao.maps.LatLngBounds();
+    b.extend(new kakao.maps.LatLng(route.A.lat, route.A.lng));
+    b.extend(new kakao.maps.LatLng(route.B.lat, route.B.lng));
+    try{ map.setBounds(b, 205, 34, 236, 34); }
+    catch(e){ try{ centerOn(route.A.lat, route.A.lng, 12); }catch(e2){} }
+  } else {
+    try{ map.fitBounds(L.latLngBounds([[route.A.lat, route.A.lng], [route.B.lat, route.B.lng]]).pad(.02), { maxZoom:14, animate:false, paddingTopLeft:[14, 190], paddingBottomRight:[14, 210] }); }catch(e){}
+  }
+}
+
+/* --- search --- */
+function routeInput(which){ return rEl(which === 'A' ? 'routeA' : 'routeB'); }
+function routeSug(which){ return rEl(which === 'A' ? 'routeASug' : 'routeBSug'); }
+function closeRouteSug(){
+  ['A','B'].forEach(w=>{ const s = routeSug(w); if(s){ s.classList.remove('on'); s.innerHTML = ''; } });
+}
+function routeSearch(q, cb){
+  q = (q || '').trim();
+  if(!q){ cb([]); return; }
+  if(!servicesOK()){ cb(null); return; }
+  if(!routePlacesSvc) routePlacesSvc = new kakao.maps.services.Places();
+  try{
+    routePlacesSvc.keywordSearch(q, (data, status)=>{
+      if(status === kakao.maps.services.Status.OK && data && data.length){
+        cb(data.slice(0, 6).map(d=>({ name:d.place_name, addr:d.road_address_name || d.address_name || '', lat:+d.y, lng:+d.x })));
+        return;
+      }
+      if(!routeGeoSvc) routeGeoSvc = new kakao.maps.services.Geocoder();
+      routeGeoSvc.addressSearch(q, (res, st)=>{
+        if(st === kakao.maps.services.Status.OK && res && res.length){
+          cb(res.slice(0, 4).map(r=>({ name:r.address_name, addr:(r.road_address && r.road_address.address_name) || '', lat:+r.y, lng:+r.x })));
+        } else cb([]);
+      });
+    });
+  }catch(e){ cb([]); }
+}
+function renderRouteSug(which, list, q){
+  const box = routeSug(which);
+  if(!box) return;
+  if(list === null){ box.innerHTML = '<div class="rnone">주소·장소 검색을 불러오지 못했어요.</div>'; box.classList.add('on'); return; }
+  if(!list.length){ box.innerHTML = '<div class="rnone">‘' + esc(q) + '’ 결과가 없어요. 다른 이름으로 찾아보세요.</div>'; box.classList.add('on'); return; }
+  box.innerHTML = list.map((p, i)=>'<button type="button" data-rsug="' + which + '" data-ri="' + i + '"><b>' + esc(p.name) + '</b>' + (p.addr ? '<span>' + esc(p.addr) + '</span>' : '') + '</button>').join('');
+  box._list = list;
+  box.classList.add('on');
+}
+function pickRoutePoint(which, p){
+  if(!p) return;
+  const input = routeInput(which);
+  if(which === 'A') route.A = { name:p.name, addr:p.addr || '', lat:p.lat, lng:p.lng };
+  else route.B = { name:p.name, addr:p.addr || '', lat:p.lat, lng:p.lng };
+  if(input) input.value = p.name;
+  routeSug(which).classList.remove('on');
+}
+function bindRouteInput(which){
+  const input = routeInput(which), box = routeSug(which);
+  if(!input || !box) return;
+  input.addEventListener('input', ()=>{
+    if(which === 'A') route.A = null; else route.B = null;
+    box.classList.remove('on'); box.innerHTML = '';
+    const q = input.value;
+    clearTimeout(input._t);
+    if(!q.trim()) return;
+    input._t = setTimeout(()=>{
+      routeSearch(q, list=>{ if(input.value !== q) return; renderRouteSug(which, list, q); });
+    }, 280);
+  });
+  input.addEventListener('keydown', ev=>{
+    if(ev.key === 'Enter'){
+      ev.preventDefault();
+      const first = box.querySelector('button');
+      if(first) first.click();
+    } else if(ev.key === 'Escape'){ box.classList.remove('on'); }
+  });
+}
+document.addEventListener('click', ev=>{
+  const sg = ev.target.closest('[data-rsug]');
+  if(sg){
+    ev.preventDefault();
+    const which = sg.dataset.rsug;
+    const box = routeSug(which);
+    const list = box && box._list;
+    const item = list && list[+sg.dataset.ri];
+    if(item) pickRoutePoint(which, item);
+    return;
+  }
+  const rc = ev.target.closest('[data-radius]');
+  if(rc){
+    ev.preventDefault();
+    setRouteRadius(+rc.dataset.radius);
+    return;
+  }
+  if(!ev.target.closest('.rfield')) closeRouteSug();
+});
+
+/* --- panel / apply / clear --- */
+function syncRouteUI(){
+  const btn = rEl('routeBtn');
+  if(btn){
+    btn.classList.toggle('routeon', !!(route.active || route.panel));
+    btn.setAttribute('aria-pressed', (route.active || route.panel) ? 'true' : 'false');
+  }
+  const sum = rEl('routeSum');
+  if(sum) sum.classList.toggle('on', !!(route.active && !route.panel));
+  const txt = rEl('routeSumTxt');
+  if(txt && route.active){
+    txt.textContent = (route.A ? route.A.name : '출발') + ' → ' + (route.B ? route.B.name : '도착') + ' · 경로 ' + route.radius + 'km';
+  }
+  document.querySelectorAll('[data-radius]').forEach(b=> b.classList.toggle('on', +b.dataset.radius === route.radius));
+}
+function openRoutePanel(){
+  route.panel = true;
+  const p = rEl('routePanel');
+  p.classList.add('on'); p.setAttribute('aria-hidden', 'false');
+  if(route.A && !routeInput('A').value) routeInput('A').value = route.A.name;
+  if(route.B && !routeInput('B').value) routeInput('B').value = route.B.name;
+  hideRouteBar();
+  syncRouteUI();
+}
+function closeRoutePanel(){
+  route.panel = false;
+  const p = rEl('routePanel');
+  if(p){ p.classList.remove('on'); p.setAttribute('aria-hidden', 'true'); }
+  closeRouteSug();
+  syncRouteUI();
+  if(route.active) renderRouteBar();
+}
+function setRouteRadius(r){
+  route.radius = r;
+  syncRouteUI();
+  if(state.view === 'map' && mapReady){
+    if(route.active) updateMap();
+  }
+}
+function setRouteHere(){
+  if(!myLoc){ toast('내 위치를 확인하지 못했어요. 위치 권한을 확인해 주세요.', 4000); return; }
+  route.A = { name:'내 위치', addr:'', lat:myLoc.lat, lng:myLoc.lng };
+  routeInput('A').value = '내 위치';
+  routeSug('A').classList.remove('on');
+  toast('출발지를 내 위치로 잡았어요.', 2000);
+}
+function applyRoute(){
+  if(!route.A || !route.B){ toast('출발지와 도착지를 먼저 골라 주세요.', 3000); return; }
+  const d = haversine(route.A.lat, route.A.lng, route.B.lat, route.B.lng);
+  if(d < 150){ toast('출발지와 도착지가 너무 가까워요. 조금 떨어진 곳으로 골라 주세요.', 3200); return; }
+  route.active = true;
+  route.barHidden = false;
+  closeRoutePanel();
+  mapPinned = true;
+  updateMap();
+  mapRelayout();
+  if(mapEngine === 'kakao') fitRoute();
+  setTimeout(()=>{
+    if(!route.active) return;
+    fitRoute();
+    drawRoute();
+    renderRouteBar();
+  }, 340);
+  const n = routeHits().length;
+  toast('경로에서 ' + route.radius + 'km 안에 ' + n + '곳을 찾았어요.', 3000);
+}
+function clearRoute(){
+  route.active = false; route.barHidden = false; route.A = null; route.B = null;
+  ['A','B'].forEach(w=>{ const i = routeInput(w); if(i) i.value = ''; });
+  closeRouteSug();
+  clearRouteDraw();
+  hideRouteBar();
+  const sum = rEl('routeSum'); if(sum) sum.classList.remove('on');
+  const lg = rEl('legendBtn'); if(lg) lg.style.display = '';
+  mapPinned = false;
+  syncRouteUI();
+  document.querySelectorAll('[data-radius]').forEach(b=> b.classList.toggle('on', +b.dataset.radius === route.radius));
+  if(state.view === 'map' && mapReady) updateMap();
+}
+
+/* --- bottom result bar --- */
+function hideRouteBar(){
+  const bar = rEl('routeBar');
+  if(!bar) return;
+  bar.classList.remove('on');
+  bar.setAttribute('aria-hidden', 'true');
+}
+function renderRouteBar(){
+  const bar = rEl('routeBar');
+  if(!bar) return;
+  if(!route.active){ hideRouteBar(); syncRouteUI(); return; }
+  const hits = routeHits();
+  const n = rEl('routeBarN'); if(n) n.textContent = hits.length;
+  const list = rEl('routeBarList');
+  if(list){
+    list.innerHTML = hits.length ? hits.map(h=>{
+      const em = (CATS[h.c.kind] && CATS[h.c.kind].emoji) || '📍';
+      const where = h.c.gu || h.c.hood || h.c.city || '';
+      return '<button type="button" class="rbrow" data-open="' + esc(h.c.sid) + '">'
+        + '<span class="rbem">' + em + '</span>'
+        + '<span class="rbt"><b>' + esc(h.c.name) + '</b><span>출발 +' + rKm(h.g.along) + ' · 경로에서 ' + rKm(h.g.perp) + '</span></span>'
+        + (where ? '<span class="rbd">' + esc(where) + '</span>' : '')
+        + '</button>';
+    }).join('') : '<div class="rnone">이 반경 안에 들를 곳이 없어요. 반경을 넓혀볼까요?</div>';
+  }
+  if(!route.barHidden){ bar.classList.add('on'); bar.setAttribute('aria-hidden', 'false'); }
+  const lg = rEl('legendBtn'); if(lg) lg.style.display = 'none';
+  syncRouteUI();
+}
+
+function bindRouteUI(){
+  const btn = rEl('routeBtn');
+  if(btn) btn.addEventListener('click', ()=>{ route.panel ? closeRoutePanel() : openRoutePanel(); });
+  const pc = rEl('routePanelClose'); if(pc) pc.addEventListener('click', closeRoutePanel);
+  const ap = rEl('routeApply'); if(ap) ap.addEventListener('click', applyRoute);
+  const cl = rEl('routeClear'); if(cl) cl.addEventListener('click', ()=>{ clearRoute(); if(!route.panel) closeRoutePanel(); });
+  const cl2 = rEl('routeClear2'); if(cl2) cl2.addEventListener('click', ()=>{ clearRoute(); closeRoutePanel(); });
+  const bc = rEl('routeBarClear'); if(bc) bc.addEventListener('click', ()=>{ clearRoute(); closeRoutePanel(); });
+  const ed = rEl('routeEdit'); if(ed) ed.addEventListener('click', openRoutePanel);
+  const here = rEl('routeAHere');
+  if(here) here.addEventListener('click', ()=>{
+    if(myLoc){ setRouteHere(); return; }
+    toast('내 위치를 찾고 있어요…', 2500);
+    requestLocation(setRouteHere);
+  });
+  bindRouteInput('A');
+  bindRouteInput('B');
+  document.addEventListener('keydown', ev=>{
+    if(ev.key === 'Escape' && route.panel){ closeRoutePanel(); }
+  });
+}
+bindRouteUI();
 
 /* keep the little info bubble inside the map box */
 function placePopup(wrap){
