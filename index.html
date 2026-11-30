@@ -2834,8 +2834,8 @@ function drawRoute(){
     const pb = new kakao.maps.LatLng(route.B.lat, route.B.lng);
     const casing = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:9, strokeColor:'#FFFCF3', strokeOpacity:.95, strokeStyle:'solid', zIndex:5 });
     const line = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:3.6, strokeColor:'#6E4A7E', strokeOpacity:.96, strokeStyle:'solid', zIndex:6, endArrow:true });
-    const sa = new kakao.maps.CustomOverlay({ map:map, position:pa, content:routeBadge('S','s'), xAnchor:.5, yAnchor:.5, zIndex:7, clickable:false });
-    const sb = new kakao.maps.CustomOverlay({ map:map, position:pb, content:routeBadge('E','e'), xAnchor:.5, yAnchor:.5, zIndex:7, clickable:false });
+    const sa = new kakao.maps.CustomOverlay({ map:map, position:pa, content:routeBadge('S','s'), xAnchor:.5, yAnchor:.5, zIndex:10, clickable:false });
+    const sb = new kakao.maps.CustomOverlay({ map:map, position:pb, content:routeBadge('E','e'), xAnchor:.5, yAnchor:.5, zIndex:10, clickable:false });
     routeOv = [casing, line, sa, sb];
   } else if(typeof L !== 'undefined' && layer){
     const la = L.latLng(route.A.lat, route.A.lng), lb = L.latLng(route.B.lat, route.B.lng);
