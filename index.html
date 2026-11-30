@@ -2705,7 +2705,8 @@ function updateMap(){
     layer.clearLayers();
   }
   const pts = [];
-  mapFiltered().forEach(c=>{
+  const drawList = route.active ? routeHits().map(h=>h.c) : mapFiltered();
+  drawList.forEach(c=>{
     if(c.lat == null || c.lng == null) return;
     const st = statusCache[c.sid];
     try{
@@ -2831,10 +2832,10 @@ function drawRoute(){
   if(mapEngine === 'kakao'){
     const pa = new kakao.maps.LatLng(route.A.lat, route.A.lng);
     const pb = new kakao.maps.LatLng(route.B.lat, route.B.lng);
-    const casing = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:8, strokeColor:'#FFFCF3', strokeOpacity:.95, strokeStyle:'solid', zIndex:1 });
-    const line = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:3.4, strokeColor:'#6E4A7E', strokeOpacity:.95, strokeStyle:'solid', zIndex:2, endArrow:true });
-    const sa = new kakao.maps.CustomOverlay({ map:map, position:pa, content:routeBadge('S','s'), xAnchor:.5, yAnchor:.5, zIndex:6, clickable:false });
-    const sb = new kakao.maps.CustomOverlay({ map:map, position:pb, content:routeBadge('E','e'), xAnchor:.5, yAnchor:.5, zIndex:6, clickable:false });
+    const casing = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:9, strokeColor:'#FFFCF3', strokeOpacity:.95, strokeStyle:'solid', zIndex:5 });
+    const line = new kakao.maps.Polyline({ map:map, path:[pa, pb], strokeWeight:3.6, strokeColor:'#6E4A7E', strokeOpacity:.96, strokeStyle:'solid', zIndex:6, endArrow:true });
+    const sa = new kakao.maps.CustomOverlay({ map:map, position:pa, content:routeBadge('S','s'), xAnchor:.5, yAnchor:.5, zIndex:7, clickable:false });
+    const sb = new kakao.maps.CustomOverlay({ map:map, position:pb, content:routeBadge('E','e'), xAnchor:.5, yAnchor:.5, zIndex:7, clickable:false });
     routeOv = [casing, line, sa, sb];
   } else if(typeof L !== 'undefined' && layer){
     const la = L.latLng(route.A.lat, route.A.lng), lb = L.latLng(route.B.lat, route.B.lng);
